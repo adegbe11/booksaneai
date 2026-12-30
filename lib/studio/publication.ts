@@ -54,12 +54,12 @@ export function publicationCss(project: StudioProject): string {
   return `${fontFaceCss([d.body, d.heading])}
   *{box-sizing:border-box}body{font-family:${fontStack(d.body)};font-size:${d.fontSize}pt;line-height:${d.lineHeight};color:#171717;margin:0}
   h1,h2,h3{line-height:1.2;font-weight:normal;break-after:avoid}h1{font-size:26pt}h2{font-size:17pt}h3{font-size:14pt}h2,h3{font-family:${fontStack(d.heading)}}
-  p{margin:0;text-indent:1.2em;orphans:2;widows:2}header+p,h2+p,h3+p,.scene-break+p{ text-indent:0 }
+  p{margin:0;text-indent:1.2em;orphans:${project.design.minLines??2};widows:${project.design.minLines??2}}header+p,h2+p,h3+p,.scene-break+p{ text-indent:0 }
   ul,ol{padding-left:1.6em}li p,blockquote p{ text-indent:0 }blockquote{font-style:italic;margin:1.5em}
   .scene-break{text-align:center;text-indent:0;margin:1.5em 0;break-after:avoid}img{max-width:100%;height:auto;break-inside:avoid}
   table{width:100%;border-collapse:collapse;margin:1.5em 0;font-size:.9em}td,th{border:1px solid #bbb;padding:.5em;vertical-align:top}td p,th p{ text-indent:0 }tr{break-inside:avoid}a{color:inherit}
   .title-page{text-align:center;padding-top:1.8in}.title-page p{text-indent:0}.title-page h1{font-family:${fontStack(d.heading)};font-size:32pt;font-weight:400}.subtitle{margin:1em 0 3em}
-  .section-head{padding-top:.8in;margin-bottom:2em}.section-label{font-size:9pt;letter-spacing:.16em;text-transform:uppercase;margin-bottom:1.5em}
+  .section-head{padding-top:${project.design.opening??.8}in;margin-bottom:2em}.section-label{font-size:9pt;letter-spacing:.16em;text-transform:uppercase;margin-bottom:1.5em}
   .contents h1{font-family:${fontStack(d.heading)}}.contents a{text-decoration:none}.contents li{margin:.7em 0}.contents ol{list-style:none;padding:0}
   .footnote{float:footnote;font-size:${Math.max(7, d.fontSize * 0.78).toFixed(2)}pt;line-height:1.35;text-indent:0;text-align:left;font-style:normal}
   ::footnote-call{font-size:.62em;vertical-align:super;line-height:0}
@@ -85,9 +85,11 @@ export function printHtml(project: StudioProject, paginate = true): string {
   const sections = built.map((s, index) => `<section class="book-section ${s.kind}${s.auto ? ' auto' : ''}" id="section-${index}">${s.body}</section>`).join('');
   const contents = built.map((s, i) => `<li${s.kind === 'part' ? ' class="part-entry"' : ''}><a href="#section-${i}">${escape(s.title)}</a></li>`).join('');
   return `<!doctype html><html lang="${escape(project.language)}"><head><meta charset="utf-8"><title>${escape(project.title)}</title><style>${publicationCss(project)}
-  @page{size:${size};margin:.75in .65in .8in ${gutter}in;${centre}@footnote{border-top:.5pt solid #999;padding-top:5pt;margin-top:10pt}}
-  @page:left{margin-left:.65in;margin-right:${gutter}in;${heads[0] ? `@top-left{${heads[0]}}` : ''}${outer ? `@bottom-left{${num}}` : ''}}
+  @page{size:${size};margin:.75in ${project.design.outside??.65}in .8in ${gutter}in;${centre}@footnote{border-top:.5pt solid #999;padding-top:5pt;margin-top:10pt}}
+  @page:left{margin-left:${project.design.outside??.65}in;margin-right:${gutter}in;${heads[0] ? `@top-left{${heads[0]}}` : ''}${outer ? `@bottom-left{${num}}` : ''}}
   @page:right{${heads[1] ? `@top-right{${heads[1]}}` : ''}${outer ? `@bottom-right{${num}}` : ''}}
+  .book-section>p{font-kerning:normal;font-variant-ligatures:common-ligatures;letter-spacing:${(project.design.tracking??0)/100}em;hyphens:${project.design.hyphenate?'auto':'manual'}}
+  ${project.design.indent===undefined?'':'.book-section>p+p{text-indent:'+project.design.indent+'em}'}
   @page title{${none}}
   @page part{${none}}
   @page chapter:first{@top-left{content:none}@top-right{content:none}}

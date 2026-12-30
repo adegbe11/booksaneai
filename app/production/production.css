@@ -1,0 +1,8 @@
+.production label{margin:14px 0;flex-wrap:wrap}
+.production select{max-width:100%;padding:10px;border:1px solid #163d3440;border-radius:10px}
+.production button{margin:5px 8px 5px 0}
+.production input{width:min(270px,100%);height:auto}
+.production .artboard{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.artboard svg{width:90%;max-height:500px;background:white;box-shadow:0 10px 24px #22332223;margin:auto;cursor:pointer}
+.artboard label{justify-content:space-between}
+@media(max-width:850px){.production .artboard{grid-template-columns:1fr}.artboard input{width:100%}}

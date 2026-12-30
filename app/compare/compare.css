@@ -126,3 +126,4 @@
 .atelier .reader .pageTools button{min-width:36px;justify-content:center}
 @media(max-width:779px){.atelier .finish aside.shown{bottom:calc(80px + env(safe-area-inset-bottom))}.atelier .turntable{padding:18px 0}.atelier .volume{width:min(65%,29vh)}}
 @media(max-width:360px){.atelier .reader .modes button{padding-inline:4px;font-size:11px}}
+.atelier .typesetter{border-block:1px solid #163d3430;padding:16px 0;margin:20px 0}.typesetter summary{cursor:pointer;font-weight:600}.typesetter input[type=range]{accent-color:#16493b;width:100%;padding:0}

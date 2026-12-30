@@ -54,8 +54,14 @@ export function fontFaceCss(ids: Iterable<FontId>): string {
   return css;
 }
 
-export type TrimId = '4.25x6.87' | '5x8' | '5.06x7.81' | '5.25x8' | '5.5x8.5' | '6x9' | '6.14x9.21' | '6.69x9.61' | '7x10' | '7.44x9.69' | '7.5x9.25' | '8x10' | '8.25x8.25' | '8.5x8.5' | '8.5x11' | 'a5' | 'b5' | 'a4';
+export type TrimId = '4x6' | '4.5x7' | '5.5x8' | '6.25x9.25' | '7x7' | '8x8' | '4.25x6.87' | '5x8' | '5.06x7.81' | '5.25x8' | '5.5x8.5' | '6x9' | '6.14x9.21' | '6.69x9.61' | '7x10' | '7.44x9.69' | '7.5x9.25' | '8x10' | '8.25x8.25' | '8.5x8.5' | '8.5x11' | 'a5' | 'b5' | 'a4';
 export const TRIMS: Record<TrimId, { label: string; size: string; use: string }> = {
+  '4x6': {label:'4 × 6 in',size:'4in 6in',use:'Custom · check printer support'},
+  '4.5x7': {label:'4.5 × 7 in',size:'4.5in 7in',use:'Custom · check printer support'},
+  '5.5x8': {label:'5.5 × 8 in',size:'5.5in 8in',use:'Custom · check printer support'},
+  '6.25x9.25': {label:'6.25 × 9.25 in',size:'6.25in 9.25in',use:'Custom · check printer support'},
+  '7x7': {label:'7 × 7 in',size:'7in 7in',use:'Custom · check printer support'},
+  '8x8': {label:'8 × 8 in',size:'8in 8in',use:'Custom · check printer support'},
   '4.25x6.87': { label: '4.25 × 6.87 in', size: '4.25in 6.87in', use: 'Mass-market paperback' },
   '5x8': { label: '5 × 8 in', size: '5in 8in', use: 'Fiction' },
   '5.06x7.81': { label: '5.06 × 7.81 in', size: '5.06in 7.81in', use: 'UK B-format' },

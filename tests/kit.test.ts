@@ -33,3 +33,10 @@ test('kit includes the same front cover in every edition and keeps the print wra
   assert.match(await epub.file('EPUB/package.opf')!.async('string'),/cover-image/);
  }
 });
+test('browser-only kit keeps ebooks and explains the separate print step',async()=>{
+ const kit=await publishingKit(newProject(true),null,'Browser print');
+ const zip=await JSZip.loadAsync(await kit.arrayBuffer(),{checkCRC32:true});
+ assert.equal(zip.file('print/interior-proof.pdf'),null);
+ assert.ok(zip.file('ebooks/universal.epub'));
+ assert.match(await zip.file('READ-ME.txt')!.async('string'),/Interior omitted/);
+});

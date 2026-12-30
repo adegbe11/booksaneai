@@ -10,6 +10,8 @@ import './press.css';
 
 export default function Press(){
  const [books,show]=useState<StudioProject[]>([]),[ids,pick]=useState<string[]>([]);
+ const [local,setLocal]=useState(true);
+ useEffect(()=>{fetch('/api/publish/pdf').then(r=>r.json()).then(d=>setLocal(!!d.localPrint)).catch(()=>{})},[]);
  const [busy,wait]=useState(false),[pdf,print]=useState(false),[status,say]=useState('Loading library…');
  useEffect(()=>{listProjects().then(rows=>{show(rows.sort((a,b)=>b.updatedAt-a.updatedAt));say(rows.length?'':'Save a book in Studio to see it here.')}).catch(()=>say('Unable to access the local library. Check browser storage.'))},[]);
  async function download(){
@@ -29,6 +31,5 @@ export default function Press(){
  <div className="pressDesk"><div><button disabled={busy||!books.length} onClick={()=>pick(ids.length===books.length?[]:books.map(b=>b.id))}>{ids.length===books.length&&books.length?'Clear selection':'Select all'}</button>
  {books.map(b=>{const a=analyzeBook(b);return <article key={b.id}><label><input type="checkbox" disabled={busy} checked={ids.includes(b.id)} onChange={e=>pick(e.target.checked?[...ids,b.id]:ids.filter(i=>i!==b.id))}/><span><b>{b.title||'Untitled book'}</b><br/>{b.author} · {projectWords(b).toLocaleString()} words · {a.chapters} chapters</span></label>
  {!!a.notes.length&&<details><summary>{a.notes.length} review items</summary>{a.notes.map((note,i)=><p key={i}>{note.message}</p>)}</details>}<Link href={'/compare?book='+encodeURIComponent(b.id)}>Review book →</Link><Link href={'/room?book='+encodeURIComponent(b.id)}>Collaborate →</Link></article>})}</div>
- <aside><h2>Export options</h2><label><input type="checkbox" disabled={busy} checked={pdf} onChange={e=>print(e.target.checked)}/>Include print interiors</label><p>{pdf?'Each selected manuscript will be sent to the BookSane PDF server.':'EPUBs and backups are generated on this device.'}</p><button disabled={busy||!ids.length} onClick={download}>Download ZIP · {ids.length} selected</button><p role="status">{status}</p></aside></div></main>
+ <aside><h2>Export options</h2>{local?<p>For print interiors, open Review book and choose Print or save as PDF.</p>:<label><input type="checkbox" disabled={busy} checked={pdf} onChange={e=>print(e.target.checked)}/>Include print interiors</label>}<p>{pdf?'Each selected manuscript will be sent to the BookSane PDF server.':'EPUBs and backups are generated on this device.'}</p><button disabled={busy||!ids.length} onClick={download}>Download ZIP · {ids.length} selected</button><p role="status">{status}</p></aside></div></main>
 }
-

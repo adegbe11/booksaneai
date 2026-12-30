@@ -4,6 +4,7 @@ import {defaultCover,ebookCoverBase64,wrapGeometry,wrapPdf,coverWords,coverImage
 import {useEffect,useMemo,useState,useRef} from 'react';
 import {analyzeBook} from '@/lib/studio/analysis';
 import {projectWords,STORES,type StudioProject} from '@/lib/studio/model';
+import Typesetter from './Typesetter';
 import {TRIMS,TRIM_IDS,themeById,coverSize} from '@/lib/studio/themes';
 import {studioEpub,ebookHtml,STORE_NAMES,type EpubTarget} from '@/lib/studio/publication';
 import {MeasuredPages} from '@/components/studio/BookPreview';
@@ -23,8 +24,9 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
   return ()=>{active=false;clearTimeout(timer)}
  },[p]);
  const findings=useMemo(()=>analyzeBook(p).notes,[p]);
+ const [local,setLocal]=useState(true);
  const [pdfx,enableX]=useState(false);
- useEffect(()=>{fetch('/api/publish/pdf',{cache:'no-store'}).then(res=>res.json()).then(data=>enableX(data.pdfx===true)).catch(()=>enableX(false))},[]);
+ useEffect(()=>{fetch('/api/publish/pdf',{cache:'no-store'}).then(res=>res.json()).then(data=>{setLocal(!!data.localPrint);enableX(data.pdfx===true)}).catch(()=>enableX(false))},[]);
  const [printer,selectPrinter]=useState<Printer>(initial.cover?.printer||'kdp');
  const [proof,record]=useState<{project:StudioProject;facts:LayoutFacts}|null>(null);
  const [baseline,pin]=useState<{design:StudioProject['design'];pages:number}|null>(null);
@@ -84,18 +86,21 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
    let blob:Blob;
    if(kind==='pdf'||kind==='pdfx'||kind==='zip'){
     const useX=kind==='pdfx'||(kind==='zip'&&printer==='ingram'&&pdfx);
+    if(local&&kind==='pdf'){say('Choose Save as PDF at actual size. Turn off browser headers and footers.');await (await import('@/lib/studio/print-local')).localPrint(copy);return}
+    if(!local){
     say('Rendering print proof…');
     const res=await fetch('/api/publish/pdf'+(useX?'?format=pdfx':''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(copy)});
     if(!res.ok)throw Error((await res.json()).error||'PDF export failed.');
     blob=await res.blob();
     if(await blob.slice(0,5).text()!=='%PDF-')throw Error('The server did not return a PDF.');
+    }else blob=new Blob();
     if(kind==='zip'){
      const {publishingKit}=await import('@/lib/studio/kit');
-     const report=[useX?'PDF/X-1a interior proof. Cover is a separate standard PDF.':'Standard PDF interior proof.',PRINTERS[printer].name+' interior review',pages+' measured pages',TRIMS[p.design.trim].label,themeById(p.design.theme).name+' · '+p.design.fontSize+' pt',...findings.map(f=>f.level+' — '+f.message),...checks.map(i=>i.level+' — '+i.title+' '+(i.detail||'')+(i.pages?.length?' Pages '+i.pages.join(', '):''))].join('\n');
+     const report=[local?'Save the print interior separately from the editor.':useX?'PDF/X-1a interior proof. Cover is a separate standard PDF.':'Standard PDF interior proof.',PRINTERS[printer].name+' interior review',pages+' measured pages',TRIMS[p.design.trim].label,themeById(p.design.theme).name+' · '+p.design.fontSize+' pt',...findings.map(f=>f.level+' — '+f.message),...checks.map(i=>i.level+' — '+i.title+' '+(i.detail||'')+(i.pages?.length?' Pages '+i.pages.join(', '):''))].join('\n');
      const jpeg=await ebookCoverBase64(copy);
      const geometry=wrapGeometry(copy.design.trim,facts!.pages,copy.publishing?.paper,printer);
      const wrap=facts!.pages>=RULES[printer].minPages?await wrapPdf(geometry,{words:coverWords(copy),settings:copy.cover,...await coverImages(copy.cover)},copy.title):undefined;
-     blob=await publishingKit(copy,blob,report,say,jpeg?{jpeg,wrap}:undefined);
+     blob=await publishingKit(copy,local?null:blob,report,say,jpeg?{jpeg,wrap}:undefined);
     }
    }else if(kind==='epub')blob=await studioEpub(copy,target,await ebookCoverBase64(copy));
    else blob=new Blob([JSON.stringify(copy)],{type:'application/json'});
@@ -139,6 +144,7 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
  <label>Text size<select value={p.design.fontSize} onChange={e=>format({fontSize:Number(e.target.value)})}>{Array.from(new Set([p.design.fontSize,9,10,10.5,11,11.5,12,13,14,16,18,20,22,24])).sort((a,b)=>a-b).map(n=><option value={n} key={n}>{n} pt</option>)}</select></label>
  <label>Line spacing<select value={p.design.lineHeight} onChange={e=>format({lineHeight:Number(e.target.value)})}>{Array.from(new Set([p.design.lineHeight,1.2,1.35,1.5,1.65,1.8,2])).sort((a,b)=>a-b).map(n=><option key={n}>{n}</option>)}</select></label>
  </div>
+ <Typesetter design={p.design} change={format} notify={say}/>
  <div className="presets"><button onClick={()=>format({fontSize:11,lineHeight:1.5})}>Standard</button><button onClick={()=>format({fontSize:18,lineHeight:1.5})}>Large print</button></div>
  {baseline&&<div className="budget"><b>Comparison layout · {baseline.pages} pages</b><p>{facts?(facts.pages===baseline.pages?'Same page count':Math.abs(facts.pages-baseline.pages)+' pages '+(facts.pages>baseline.pages?'longer':'shorter')):'Measuring changes…'}</p><button onClick={()=>format(baseline.design)}>Restore comparison layout</button></div>}
  <button className="backup" disabled={!facts} onClick={()=>facts&&pin({design:p.design,pages:facts.pages})}>{baseline?'Replace comparison':'Remember layout to compare'}</button>
@@ -158,9 +164,9 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
  </div><div hidden={panel!==3}>
  <button className="reviewLink" onClick={()=>showPanel(2)}>{facts?(issues.length+findings.length? (issues.length+findings.length)+' items to review →':'Review checks →'):'Measuring pages…'}</button>
  <p>PDF generation sends your book to the server. Review your files before publishing.</p>
- <div className="kit" id="downloads"><strong>Publishing kit</strong><p>Print proof, ebook cover, six EPUB editions, backup and report. {facts&&facts.pages>=RULES[printer].minPages?'Includes print cover proof.':'Print cover omitted below the printer minimum.'} Store editions filter your review links.</p>
- <button disabled={blocked||!facts||!pages||failed} onClick={()=>run('zip')}>Download everything (.zip) ↓</button></div>
- <button disabled={blocked||!facts||!pages||failed} onClick={()=>run('pdf')}>{issues.length?'Download proof PDF ↓':'Download print PDF ↓'}</button>
+ <div className="kit" id="downloads"><strong>Publishing kit</strong><p>{local?'Save your interior separately using Print.':'Includes a print proof.'} Ebook cover, six EPUB editions, backup and report. {facts&&facts.pages>=RULES[printer].minPages?'Includes print cover proof.':'Print cover omitted below the printer minimum.'} Store editions filter your review links.</p>
+ <button disabled={blocked||!facts||!pages||failed} onClick={()=>run('zip')}>Download kit (.zip) ↓</button></div>
+ <button disabled={blocked||!facts||!pages||failed} onClick={()=>run('pdf')}>{local?'Print or save as PDF':issues.length?'Download proof PDF ↓':'Download print PDF ↓'}</button>
  {printer==='ingram'&&<>{pdfx?<><button disabled={blocked||!facts||failed} onClick={()=>run('pdfx')}>Download PDF/X-1a interior ↓</button><p>The kit includes this PDF/X interior. Check the separate cover proof with your printer.</p></>:<p>PDF/X conversion is unavailable here. The kit contains a standard PDF.</p>}</>}
  <label>eBook edition<select value={target} onChange={e=>store(e.target.value as EpubTarget)}><option value="universal">Universal EPUB</option>{STORES.map(s=><option key={s} value={s}>{STORE_NAMES[s]}</option>)}</select></label>
  <button disabled={blocked} onClick={()=>run('epub')}>Download EPUB ↓</button>
@@ -168,4 +174,3 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
  </div></fieldset><p role="status">{message||(busy?'Preparing your book…':'')}</p></aside></div>
  </div></div>
 }
-

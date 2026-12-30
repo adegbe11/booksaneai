@@ -1,6 +1,24 @@
-import {documentText,words,studioChecks,type StudioProject} from './model';
+import {type DocumentNode,documentText,words,studioChecks,type StudioProject} from './model';
 export function analyzeBook(book:StudioProject){
  const notes=studioChecks(book);
+ for(const section of book.sections){
+  let level=1;
+  const issues=new Set<string>();
+  function visit(node:DocumentNode){
+   if(node.type==='heading'){
+    const next=Number(node.attrs?.level||2);
+    if(next>level+1)issues.add('A heading skips a level.');
+    if(!documentText(node).trim())issues.add('A heading has no text.');
+    level=next;
+   }
+   if(node.type==='table'&&!node.content?.[0]?.content?.some(c=>c.type==='tableHeader'))issues.add('Check the first row for table headers.');
+   if(node.marks?.some(m=>m.type==='link')&&/^(here|link|click here|more|read more)$/i.test(documentText(node).trim()))issues.add('Give links descriptive text.');
+   if(node.type==='image'&&/^(image|photo|picture|.*\.(png|jpe?g))$/i.test(String(node.attrs?.alt||'').trim()))issues.add('Describe the image instead of using a filename or generic label.');
+   node.content?.forEach(visit);
+  }
+  visit(section.document);
+  issues.forEach(issue=>notes.push({level:'warning',message:section.title+' — '+issue,sectionId:section.id}));
+ }
  const chapters=book.sections.filter(s=>s.kind==='chapter');
  const seen=new Set<string>();
  const sizes=chapters.map(s=>words(documentText(s.document)));
@@ -18,4 +36,3 @@ export function analyzeBook(book:StudioProject){
  });
  return {notes,chapters:chapters.length,typical};
 }
-

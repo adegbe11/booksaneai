@@ -41,7 +41,7 @@ export default function Compare(){
  async function load(file:File){
   setBusy(true);fail('');
   try{const {importFile}=await import('@/lib/studio/import');const source=await importFile(file);const result=autofix(source);window.history.replaceState(null,"","/compare");original(source);total(result.report.total);show(result.project);const first=result.project.design.theme;setPair([first,first==='heritage'?'literary':'heritage'])}
-  catch{fail('Could not read this manuscript. Choose a DOCX or plain text file.')}
+  catch{fail('Could not read this manuscript. Choose a DOCX, plain text or BookSane XML file.')}
   finally{setBusy(false)}
  }
  function choose(theme:string){
@@ -49,7 +49,7 @@ export default function Compare(){
  }
  if(ready)return <main className="atelier"><Finish restored={restored} initial={ready} back={changed=>{setBook(changed);original(null);finish(null)}}/></main>
  return <main className="atelier">
- <nav><Link href="/"><ArrowLeft size={17}/> Booksane</Link><input hidden ref={picker} type="file" accept=".docx,.txt" onChange={e=>{const f=e.target.files?.[0];if(f)void load(f);e.target.value=''}}/><button disabled={busy} onClick={()=>picker.current?.click()}><Upload size={16}/> Import DOCX or TXT</button></nav>
+ <nav><Link href="/"><ArrowLeft size={17}/> Booksane</Link><input hidden ref={picker} type="file" accept=".docx,.txt,.xml" onChange={e=>{const f=e.target.files?.[0];if(f)void load(f);e.target.value=''}}/><button disabled={busy} onClick={()=>picker.current?.click()}><Upload size={16}/> Import DOCX, TXT or XML</button></nav>
  <div className="intro"><small>THE DESIGN ROOM</small><h1>One chapter, two styles.</h1><p>Import a manuscript or try the sample. All styles and exports are free.</p><Link style={{display:"inline-flex",fontSize:16,marginTop:12}} href="/press">Batch export saved books →</Link></div>
  {raw&&<div className="fixbar"><span>{raw.importReport?.filename||raw.title} · {book===raw?'Original manuscript':fixes+' automatic adjustments'}</span><button disabled={busy} onClick={()=>show(book===raw?autofix(raw).project:raw)}>{book===raw?'Apply formatting':'Show original'}</button></div>}
  {error&&<p role="alert">{error}</p>}

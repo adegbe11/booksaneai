@@ -39,6 +39,7 @@ export async function importFile(file: File): Promise<StudioProject> {
     const p = readProject(JSON.parse(await file.text()));
     return { ...p, id: crypto.randomUUID(), revision: 0, updatedAt: Date.now() };
   }
+  if (/\.xml$/i.test(file.name)) return (await import('./structured')).parseBook(await file.text());
   if (/\.txt$/i.test(file.name)) return importPlainText(await file.text(), file.name);
   if (!/\.docx$/i.test(file.name)) throw new Error('Choose a DOCX, TXT, or Booksane project file.');
   const mammoth = await import('mammoth');
