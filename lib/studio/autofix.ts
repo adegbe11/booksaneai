@@ -164,7 +164,8 @@ function tidyTitle(s: StudioSection, counts: Record<FixKind, number>): StudioSec
   const rest = m ? (m[2] ?? m[4] ?? m[5] ?? '').trim() : '';
   if (m && rest && s.kind === 'chapter' && !m[3]) t = rest;
   if (m && rest && s.kind === 'part') t = rest;
-  if (isShouting(t)) t = titleCase(t);
+  if (/^chapter\s+[ivxlcdm]+\.?$/i.test(t)) t='Chapter '+t.split(' ')[1].toUpperCase();
+  else if (isShouting(t)) t = titleCase(t);
   if (t !== s.title) counts.titles++;
   return { ...s, title: t || s.title };
 }

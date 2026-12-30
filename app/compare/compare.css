@@ -1,0 +1,128 @@
+.atelier{background:#f6f5f0;color:#163d34;min-height:100vh;padding:0 max(4vw,(100vw - 1200px)/2) 60px;font:15px/1.5 Arial,sans-serif}
+.atelier :is(nav,header,button,a){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.atelier nav{height:80px;border-bottom:1px solid #163d3422}
+.atelier a{font:bold 23px Georgia;color:inherit;text-decoration:none}
+.atelier button{background:#124d40;color:white;padding:13px 18px;font:600 14px Arial;cursor:pointer;border:none;border-radius:30px}
+.atelier button:hover{background:#226856}
+.atelier button:disabled{opacity:.5}
+.atelier .intro{text-align:center;padding:36px 0}
+.atelier small{font-weight:bold;letter-spacing:.2em;color:#876128}
+.atelier h1{font:normal clamp(40px,5vw,74px)/1.1 Georgia;letter-spacing:-.05em;margin:10px auto}
+.atelier p{color:#536660;margin:0}
+.atelier section,.atelier .proofs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.atelier label{font-weight:bold;font-size:13px}
+.atelier select{display:block;width:100%;margin-top:5px;border:1px solid #cbd4cb;border-radius:10px;background:white;padding:13px;color:#153a30;font-size:15px}
+.atelier .proofs{grid-template-columns:1fr 1fr;margin-top:24px}
+.atelier article{background:#e2ebe5;padding:22px;border-radius:20px;min-width:0}
+.atelier article+article{background:#eee5d9}
+.atelier h2{font:normal 29px Georgia;margin:0}
+.atelier iframe{display:block;width:100%;height:clamp(470px,64vh,830px);border:0;margin:8px auto}
+.atelier article>p{text-align:center;font-size:14px}
+@media(max-width:760px){.atelier .proofs{grid-template-columns:100%}.atelier section{grid-template-columns:repeat(2,minmax(0,1fr))}.atelier label:first-child{grid-column:span 2}.atelier button{padding:12px;font-size:12px}.atelier article{padding:14px}.atelier a{font-size:18px}}
+.atelier .finishTop,.atelier .fixbar,.atelier .modes{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0;flex-wrap:wrap}
+.atelier .desk{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding-bottom:40px}
+.atelier .reader{background:#e2e8e3;border-radius:22px;text-align:center;padding:0 12px 20px;min-width:0}
+.atelier .modes{justify-content:center;gap:4px}
+.atelier .modes button,.atelier .backup{background:transparent;color:#163d34}
+.atelier .modes button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #0001}
+.atelier aside{background:white;border-radius:22px;padding:24px}
+.atelier fieldset{margin:0;padding:0;border:0;min-width:0}
+.atelier aside :is(input,select){border:1px solid #d5dad6;padding:10px;border-radius:9px;display:block;width:100%;margin-top:4px;font-size:16px}
+.atelier aside label,.atelier aside details,.atelier aside h3{display:block;margin:14px 0 6px}
+.atelier aside summary{cursor:pointer}
+.atelier aside p{font-size:14px;margin:9px 0}
+.atelier aside button{width:100%;justify-content:center;margin-top:12px}
+.atelier .print-preview-frame,.atelier .deviceProof{width:100%;height:72vh;min-height:500px;display:block;border:0;margin:0 auto 16px}
+.atelier .measure-frame{position:absolute;left:-10000px;width:800px;height:800px;visibility:hidden}
+.atelier .deviceProof{max-width:620px;background:white;border:14px solid #252627;border-radius:23px}
+.atelier .Kindle{max-width:410px;border-bottom-width:38px}
+.turntable{perspective:1200px;display:grid;place-items:center;gap:24px;padding:48px 0}
+.volume{width:min(65%,315px);position:relative;transform-style:preserve-3d;box-shadow:18px 24px 24px #17291d40}
+.jacket{position:absolute;inset:0;background:linear-gradient(90deg,#081f18,#254d40 4%,#0b2923 6%,#1a4b41);outline:1px solid #c9ab72;outline-offset:-14px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:10%;color:#fff3cb;overflow:hidden;overflow-wrap:anywhere}
+.jacket strong{font:normal clamp(22px,3vw,42px)/1.1 Georgia}
+.atelier .jacket small,.jacket span{color:#ebcc8b}
+.leaves{position:absolute;height:99%;top:.5%;left:100%;transform-origin:left;transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#f9f4e3,#cac4b8 2px)}
+.turntable input{display:block;accent-color:#16493d}
+@media(max-width:900px){.atelier .desk{grid-template-columns:100%}.atelier .modes button{padding:10px}.atelier .finishTop span{order:3;width:100%}}
+.atelier .typography,.atelier .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.atelier .presets button,.atelier .report button,.atelier .budget button{font-size:13px;padding:10px;background:#e6efe9;color:#16493d}
+.atelier .report,.atelier .budget{background:#f4f6f3;padding:14px;border-radius:12px;margin:12px 0;font-size:14px}
+.atelier .report :is(.warn,.fail){padding:10px 12px;border-left:3px solid #c09038;background:#fffaed;margin-top:12px}
+.atelier .report .fail{background:#fff1ed;border-color:#ac4425}
+.atelier .report button{display:inline-flex;width:auto;margin:4px;padding:8px}
+.atelier .report summary{font-weight:bold}
+@media(min-width:901px){.atelier .reader{position:sticky;top:10px;align-self:start}}
+@media(max-width:900px){.atelier .desk{grid-template-columns:minmax(0,1fr)}}
+.atelier .kit{background:#123a31;color:white;border-radius:16px;padding:18px;margin:18px 0}.atelier .kit strong{font:24px Georgia}.atelier .kit p{color:#e0eae5}.atelier .kit button{background:#f6dfa3;color:#19392f}
+.atelier .bookflow{justify-content:center;height:auto;gap:6px;padding:8px 0 16px;flex-wrap:wrap}
+.atelier .bookflow button,.atelier .bookflow strong{font:600 14px Arial;background:transparent;color:#184f42;padding:10px 15px;border-radius:20px}
+.atelier .bookflow strong,.atelier .bookflow button:hover{background:#d9ebe2}
+.realJacket{width:100%;height:100%;position:absolute;inset:0;object-fit:fill}
+@media(max-width:600px){.atelier .bookflow button,.atelier .bookflow strong{padding:9px 7px;font-size:13px}}
+.atelier .finishTop{padding:25px 0 16px}
+.atelier .folio{min-width:0;flex:1}
+.atelier .folio h1{font-size:clamp(28px,3vw,44px);margin:5px 0;letter-spacing:-.04em;overflow-wrap:anywhere}
+.atelier .folio p{font-size:13px}
+.atelier .actions{display:flex;gap:8px}
+.atelier .actions button:first-child{background:#fff;color:#16493d;border:1px solid #cad6ce}
+.atelier .bookflow{justify-content:flex-start;border-block:1px solid #163d341b;margin-bottom:20px;padding:8px 0}
+.atelier .bookflow .compareLink{margin-left:auto;color:#805621}
+.atelier .flash{background:#e2eee6;padding:10px 16px;border-radius:12px;margin-bottom:12px}
+.atelier .finish aside{box-shadow:0 6px 24px #153a3008}
+.atelier .finish h3{font:bold 19px Georgia;margin-top:24px;padding-top:20px;border-top:1px solid #e6e9e6}
+.atelier #downloads{scroll-margin:20px}
+@media(min-width:780px) and (max-width:900px){.atelier .desk{grid-template-columns:minmax(0,1fr) 292px;gap:14px}.atelier .reader{position:sticky;top:10px;align-self:start}.atelier aside{padding:18px}}
+@media(max-width:779px){.atelier .folio{flex-basis:100%}.atelier .actions{width:100%}.atelier .actions button{flex:1;justify-content:center}.atelier .bookflow .compareLink{margin:0}.atelier .bookflow{justify-content:center}.atelier .print-preview-frame{min-height:400px}}
+@media(max-width:540px){.atelier section[aria-label="Preview settings"]{grid-template-columns:100%;gap:10px}.atelier select,.atelier input{font-size:16px}}
+.atelier:has(.finish){padding:0 3vw 20px;background:#f8f8f5}
+.atelier .finishTop{padding:14px 0}
+.atelier .folio h1{font-size:clamp(20px,2.1vw,32px);margin:2px 0}
+.atelier .folio small{font-size:10px}
+.atelier .bookflow{margin-bottom:14px;padding-block:5px}
+.atelier .desk{grid-template-columns:minmax(0,1fr) clamp(304px,27vw,380px);gap:16px}
+.atelier .reader{position:relative;top:0;background:radial-gradient(ellipse at top,#f0f3ef,#dfe6e2);padding:0 10px 12px;border-radius:20px;box-shadow:inset 0 0 0 1px #234d3910}
+.atelier .reader>p{font-size:12px}
+.atelier .reader .modes{padding:12px 32px 12px 0}
+.atelier .reader .modes button{font-size:13px;padding:10px}
+.atelier .enlarge,.atelier .closeSheet{position:absolute;right:11px;top:11px;background:white;color:#174537;padding:10px}
+.atelier .reader :is(.print-preview-frame,.deviceProof){height:max(390px,calc(100dvh - 330px));min-height:0;margin-bottom:8px}
+.atelier .pageTools,.toolTabs{display:flex;align-items:center;justify-content:center;gap:4px}
+.atelier .pageTools{font:600 13px Arial;font-variant-numeric:tabular-nums;margin:0 auto 8px;width:fit-content;background:white;border-radius:28px;padding:3px;box-shadow:0 3px 14px #14352c0a}
+.atelier .pageTools button,.atelier .toolTabs button{color:#426057;background:transparent;padding:10px;font-size:13px;position:relative}
+.atelier .pageTools button:hover,.atelier .toolTabs button:hover{background:#edf3ef}
+.atelier .pageTools button:nth-of-type(3){margin-left:10px}
+.atelier .inspectorDock{min-width:0;background:#fff;border-radius:20px;box-shadow:0 1px 5px #173a3010;align-self:start;overflow:hidden}
+.atelier .toolTabs{border-bottom:1px solid #e6e9e7;padding:8px}
+.atelier .toolTabs button{flex:1;flex-direction:column;gap:6px;border-radius:13px;padding:10px 4px;font-size:12px}
+.atelier .toolTabs button[aria-pressed=true]{background:#e2efe9;color:#114638}
+.toolTabs em{width:7px;height:7px;border-radius:50%;background:#c37720;position:absolute;top:6px;right:18%}
+.atelier .finish aside{max-height:max(420px,calc(100dvh - 270px));overflow:auto;box-shadow:none;padding:22px;border-radius:0}
+.atelier .finish aside h2{font-size:26px}
+.atelier .reviewLink{background:#fff4db;color:#704509}
+.atelier .veil,.atelier .closeSheet{display:none}
+.atelier .immersive .reader{position:fixed;inset:0;z-index:1000;border-radius:0;overflow:auto}
+.atelier .immersive .reader :is(.print-preview-frame,.deviceProof){height:calc(100dvh - 162px)}
+.atelier .flash{position:fixed;bottom:15px;left:15px;z-index:5;pointer-events:none}
+@media(max-width:779px){
+.atelier .finishTop{display:grid;grid-template-columns:1fr auto;gap:4px}
+.atelier .folio small,.atelier .folio p,.atelier .actions button:last-child{display:none}
+.atelier .folio h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atelier .desk{display:block;padding-bottom:94px}
+.atelier .bookflow{gap:0;justify-content:space-between}
+.atelier .bookflow button,.atelier .bookflow strong{padding:9px 5px;font-size:12px}
+.atelier .bookflow .compareLink{font-size:0}.atelier .bookflow .compareLink:after{content:'Styles';font-size:12px}
+.atelier .toolTabs{position:fixed;bottom:0;left:0;right:0;background:white;z-index:14;box-shadow:0 -4px 24px #12382c0d;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.atelier .finish aside{display:none}
+.atelier .finish aside.shown{display:block;position:fixed;left:0;bottom:calc(76px + env(safe-area-inset-bottom));right:0;z-index:13;max-height:68dvh;border-radius:24px 24px 0 0;padding-bottom:34px}
+.atelier .closeSheet{display:flex;background:#eff3ef}
+.atelier .veil{display:block;position:fixed;inset:0;z-index:12;background:#091d184d;border-radius:0}
+.atelier .reader .modes{gap:0;justify-content:flex-start}
+.atelier .reader .modes button{font-size:12px;padding:10px 7px}
+.atelier .reader :is(.print-preview-frame,.deviceProof){height:max(310px,calc(100dvh - 366px))}
+.atelier .flash{display:none}
+}
+.atelier .finish aside .closeSheet{width:38px;height:38px;margin:0;padding:0;justify-content:center}
+.atelier .finish aside.shown h2{padding-right:36px;font-size:23px}
+.atelier .reader .pageTools button{min-width:36px;justify-content:center}
+@media(max-width:779px){.atelier .finish aside.shown{bottom:calc(80px + env(safe-area-inset-bottom))}.atelier .turntable{padding:18px 0}.atelier .volume{width:min(65%,29vh)}}
+@media(max-width:360px){.atelier .reader .modes button{padding-inline:4px;font-size:11px}}

@@ -1,3 +1,4 @@
+import {cleanInterior} from '@/lib/server/clean-interior';
 import { NextRequest, NextResponse } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -53,10 +54,11 @@ export async function POST(request: NextRequest) {
     const layoutError = await page.evaluate('window.booksaneError');
     if (layoutError) throw new Error(`Layout failed: ${layoutError}`);
     const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true, timeout: 60000 });
-    const body = pdfx ? await toPdfX1a(new Uint8Array(pdf), project.title || 'Book') : new Uint8Array(pdf);
+    const body = pdfx ? await toPdfX1a(new Uint8Array(pdf), project.title || 'Book') : await cleanInterior(pdf);
     return new Response(Buffer.from(body), { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="booksane-interior${pdfx ? '-pdfx1a' : ''}.pdf"`, 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Booksane PDF export:', error);
     return NextResponse.json({ error: 'PDF composition failed. Save your project and try again. The server needs its bundled browser and font files.' }, { status: 500 });
   } finally { await browser?.close(); rendering = false; }
 }
+

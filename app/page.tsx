@@ -7,7 +7,7 @@ import './site.css';
 const THEME_STRIP = ['heritage', 'romance', 'thriller', 'fantasy', 'memoir', 'mystery', 'sci-fi', 'devotional', 'gothic', 'business', 'young-adult', 'literary'];
 const COMPARE: string[][] = [
   ['Works on', 'Any computer, in the browser', 'Mac only', 'Windows, Mac, Linux, Chromebook'],
-  ['Price', 'Free in early access', '$249.99', '$147'],
+  ['Price', 'Free', '$249.99', '$147'],
   ['Device preview', 'yes', 'yes', 'yes'],
   ['Store-specific ebooks', 'yes', 'yes', 'no'],
   ['Box sets', 'yes', 'yes', 'no'],
@@ -20,7 +20,7 @@ const COMPARE: string[][] = [
 ];
 const FAQS = [
   ['What is Booksane?', 'A place to write, design and export your book. You bring the words, pick a look, and download a print PDF and an ebook.'],
-  ['Is it really free?', 'Yes. Booksane is free while it’s in early access.'],
+  ['Is it really free?', 'Yes. All BookSane tools are free, including PDF and EPUB exports. Printers and retailers may charge separately.'],
   ['Do I need an account?', 'No. Open the studio and start. Your books are saved in your browser, on your device.'],
   ['Can I bring my Word document?', 'Yes. Drop in a .docx or a text file. Booksane finds your chapters and shows you what came across.'],
   ['Will my files work on Amazon KDP?', 'Booksane makes standard PDF and EPUB files, plus PDF/X for printers that ask for it. Always check your files with the store before you publish.'],
@@ -32,7 +32,7 @@ export default function HomePage() {
   return <div className="site">
     <header className="nav wrap">
       <Link href="/" className="brand"><span className="brand-mark"><BookOpen size={17}/></span>booksane</Link>
-      <nav className="nav-links" aria-label="Main"><a href="#how">How it works</a><a href="#looks">Looks</a><a href="#compare">Compare</a><a href="#faq">FAQ</a></nav>
+      <nav className="nav-links" aria-label="Main"><a href="#how">How it works</a><a href="#looks">Looks</a><a href="#compare">Compare</a><Link href="/room">Collaborate</Link><Link href="/press">Batch export</Link></nav>
       <Link href="/editor" className="btn btn-green btn-sm">Open the studio</Link>
     </header>
 
@@ -42,8 +42,8 @@ export default function HomePage() {
           <h1>Write it. Format it.<br/><span className="hl">Love how it looks.<Squiggle className="hl-line"/></span></h1>
           <p>Booksane turns your manuscript into a print-ready paperback and a beautiful ebook.</p>
           <div className="hero-cta">
-            <Link href="/editor" className="btn btn-green btn-lg">Start your book <ArrowRight size={18}/></Link>
-            <span className="hand hand-free">it’s free!<Arrow className="arrow-free" flip/></span>
+            <Link href="/compare" className="btn btn-green btn-lg">Format my book <ArrowRight size={18}/></Link>
+            <Link href="/editor" className="btn btn-lg">Open my library</Link>
           </div>
           <ul className="platforms" aria-label="Works on"><li><Monitor size={16}/>Windows</li><li><Laptop size={16}/>Mac</li><li><Terminal size={16}/>Linux</li><li><Chrome size={16}/>Chromebook</li></ul>
         </div>
@@ -140,8 +140,8 @@ export default function HomePage() {
     <section className="wrap section price">
       <Reveal className="price-card">
         <span className="kicker">Pricing</span>
-        <h2>Free while we’re in early access</h2>
-        <p>Every feature, unlimited books, no account.</p>
+        <h2>Free for every author.</h2>
+        <p>Write, format and export without a subscription or a fee per book.</p>
         <Link href="/editor" className="btn btn-green btn-lg">Start your book <ArrowRight size={18}/></Link>
       </Reveal>
     </section>
@@ -169,3 +169,4 @@ export default function HomePage() {
     </footer>
   </div>;
 }
+

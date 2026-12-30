@@ -19,7 +19,11 @@ export function importPlainText(text: string, filename: string): StudioProject {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   let title = 'Manuscript'; let body: string[] = [];
   const flush = () => { if (body.join('\n').trim() || title !== 'Manuscript') project.sections.push({ ...newSection('chapter', title), document: textDocument(body.join('\n')) }); body = []; };
-  for (const line of lines) {
+  for (let i=0;i<lines.length;i++) {
+    const line=lines[i];
+    if (/^chapter\s+(?:\d+|[ivxlcdm]+)\.?$/i.test(line.trim()) && /^[A-Z][^.!?]{1,60}$/.test(lines[i+1]?.trim()||'') && !lines[i+2]?.trim()) {
+      flush(); title=line.trim().replace(/\.$/,'')+': '+lines[++i].trim(); continue;
+    }
     if (/^\s*(chapter\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten)\b.*|prologue|epilogue)\s*$/i.test(line)) { flush(); title = line.trim(); }
     else body.push(line);
   }

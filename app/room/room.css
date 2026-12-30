@@ -1,0 +1,15 @@
+.booksane-studio.sharedBook{display:block;height:auto;min-height:100dvh;overflow:visible;background:#f7f7f2;color:#163d34;padding:0 max(5%,(100vw - 1060px)/2) 64px;font:16px/1.55 system-ui}
+.sharedBook nav,.sharedBook header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 0}
+.sharedBook nav{justify-content:space-between;border-bottom:1px solid #163d3422}
+.sharedBook nav a:first-child{font:bold 26px Georgia}
+.sharedBook section{max-width:620px;margin:9vh auto;background:white;border-radius:22px;padding:clamp(22px,5vw,54px)}
+.sharedBook h1{font:normal clamp(32px,4vw,54px)/1.1 Georgia;margin-right:auto;overflow-wrap:anywhere}
+.sharedBook p{margin:12px 0}
+.sharedBook [role=status]{font-weight:600}
+.sharedBook section p{margin:20px 0}
+.sharedBook select{max-width:100%;border:1px solid #acc1b9;padding:12px;border-radius:10px;margin-bottom:12px}
+.sharedBook section select{width:100%}
+.sharedBook header button,.sharedBook section button{background:#163d34;color:white;padding:12px 20px;border-radius:28px;cursor:pointer}
+.sharedBook header button:last-child{background:#dceae3;color:#163d34}
+.sharedBook .manuscript-scroll{height:auto;overflow:visible}
+.sharedBook .writing-toolbar{overflow-x:auto;background:white}

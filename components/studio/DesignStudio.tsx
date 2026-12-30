@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Columns2, Smartphone } from 'lucide-react';
 import { documentHtml, escape, type StudioProject } from '@/lib/studio/model';
 import { publicationCss } from '@/lib/studio/publication';
-import { TRIMS, chapterLabel, chapterOpening, coverSize, fontStack, resolveDesign } from '@/lib/studio/themes';
+import { TRIMS, numberedHeading, chapterLabel, chapterOpening, coverSize, fontStack, resolveDesign } from '@/lib/studio/themes';
 import { DesignControls, ThemeGallery, TrimSelect } from './DesignControls';
 import { DEVICES, EbookPreview, MeasuredPages, trimLabel, type Device } from './BookPreview';
 import type { ReaderTheme } from '@/lib/studio/publication';
@@ -14,14 +14,14 @@ type View = 'spread' | 'pages' | 'ebook';
 function inches(value: string): number { const n = parseFloat(value); return value.endsWith('mm') ? n / 25.4 : n; }
 
 /** Two facing pages drawn instantly with the book's real CSS: the end of the previous section and the chapter opening. */
-function spreadHtml(project: StudioProject, chapterId: string): string {
+export function spreadHtml(project: StudioProject, chapterId: string, single = false): string {
   const d = resolveDesign(project.design);
   const [w, h] = TRIMS[project.design.trim].size.split(' ').map(v => Math.round(inches(v) * 96));
   const index = Math.max(0, project.sections.findIndex(s => s.id === chapterId));
   const section = project.sections[index];
   const previous = index > 0 ? project.sections[index - 1] : null;
   const chapterNo = project.sections.slice(0, index + 1).filter(s => s.kind === 'chapter').length;
-  const label = section?.kind === 'chapter' ? chapterLabel(d.label, chapterNo) : '';
+  const label = section?.kind === 'chapter' && !numberedHeading(section.title) ? chapterLabel(d.label, chapterNo) : '';
   const right = section ? `<section class="book-section ${section.kind}"><header class="section-head">${label ? `<div class="section-label">${label}</div>` : ''}<h1>${escape(section.title)}</h1></header>${section.kind === 'chapter' ? chapterOpening(documentHtml(section.document), d) : documentHtml(section.document)}</section>` : '';
   const left = previous ? `<section class="book-section ${previous.kind} tail">${documentHtml(previous.document)}</section>` : '';
   const pageNo = 2 * index + 4;
@@ -38,10 +38,10 @@ function spreadHtml(project: StudioProject, chapterId: string): string {
   .rh{position:absolute;top:${0.38 * 96}px;font:8pt ${fontStack(d.body)};color:#888}.page.l .rh{left:${0.65 * 96}px}.page.r .rh{right:${0.65 * 96}px}
   .pn{position:absolute;bottom:${0.4 * 96}px;left:0;right:0;text-align:center;font:9pt ${fontStack(d.body)};color:#666}.pn.l{text-align:left;left:${0.65 * 96}px}.pn.r{text-align:right;right:${0.65 * 96}px}
   .empty{display:flex;height:100%;align-items:center;justify-content:center;color:#bbb;font:italic 11pt ${fontStack(d.body)}}
-  </style></head><body><div class="stage"><div class="spread" id="spread">
+  ${single ? '.page.l{display:none}.spread{filter:none;transition:none}' : ''}</style></head><body><div class="stage"><div class="spread" id="spread">
   <div class="page l">${left && head[0] ? `<div class="rh">${escape(head[0])}</div>` : ''}<div class="flow">${left || '<div class="empty"></div>'}</div>${left ? num(pageNo, 'l') : ''}</div>
   <div class="page r"><div class="flow">${right}</div>${num(pageNo + 1, 'r')}</div>
-  </div></div><script>function fit(){var s=document.getElementById('spread');var k=Math.min((innerWidth-48)/${2 * w},(innerHeight-40)/${h},1.6);s.style.transform='scale('+k+')'}addEventListener('resize',fit);fit();</script></body></html>`;
+  </div></div><script>function fit(){var s=document.getElementById('spread');var k=Math.min((innerWidth-48)/${single ? w : 2 * w},(innerHeight-40)/${h},1.6);s.style.transform='scale('+k+')'}addEventListener('resize',fit);fit();</script></body></html>`;
 }
 
 export default function DesignStudio({ project, change, selectedId, select }: { project: StudioProject; change: (fn: (p: StudioProject) => StudioProject) => void; selectedId: string; select: (id: string) => void }) {

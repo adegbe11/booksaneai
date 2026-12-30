@@ -1,0 +1,19 @@
+.press{min-height:100vh;background:#f7f7f2;color:#163d34;font:16px/1.5 system-ui;padding:0 max(5%,(100vw - 1140px)/2) 80px}
+.press nav,.press label{display:flex;align-items:center;gap:14px}
+.press nav{justify-content:space-between;height:82px;margin-bottom:54px;border-bottom:1px solid #163d3422}
+.press nav a:first-child{font:bold 26px Georgia}
+.press a{color:#145645;text-decoration:none;font-weight:600}
+.press small{letter-spacing:.18em;color:#876128;font-weight:bold}
+.press h1{font:normal clamp(40px,6vw,80px)/1 Georgia;letter-spacing:-.05em;margin:16px 0}
+.press p{color:#52655e;max-width:620px;margin:12px 0 24px}
+.pressDesk{display:grid;grid-template-columns:1fr 330px;gap:28px;margin-top:40px}
+.press article,.press aside{background:white;border-radius:20px;margin-top:12px;padding:24px;overflow-wrap:anywhere}
+.press article b,.press h2{font:normal 25px Georgia}
+.press article a,.press summary{display:block;font-size:14px;margin:12px 0 0 34px;cursor:pointer}
+.press summary{color:#925410}
+.press input{width:20px;height:20px;flex-shrink:0;accent-color:#17493e}
+.press aside{align-self:start;background:#e4ede7;position:sticky;top:15px}
+.press h2{margin-bottom:20px}
+.press button{background:#124b3f;color:white;font-weight:600;border-radius:32px;padding:12px 20px;cursor:pointer}
+.press button:disabled{opacity:.55}
+@media(max-width:760px){.pressDesk{grid-template-columns:100%}.press aside{position:static}.press article b{font-size:21px}}

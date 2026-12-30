@@ -1,3 +1,4 @@
+import {numberedHeading} from './themes';
 import JSZip from 'jszip';
 import { STORES, documentHtml, escape, readProject, safeUrl, type Store, type StudioProject } from './model';
 import { TRIMS, chapterLabel, chapterOpening, fontFaceCss, fontStack, numberWords, resolveDesign, themeCss, type ResolvedDesign } from './themes';
@@ -23,7 +24,8 @@ function buildSections(project: StudioProject, d: ResolvedDesign, forEbook: bool
     if (s.kind === 'part') {
       return { kind: 'part', title: s.title, notes, body: `<header class="section-head part-head"><div class="section-label">Part ${numberWords(++partNo)}</div><h1>${escape(s.title)}</h1></header>${html}` };
     }
-    const label = s.kind === 'chapter' ? chapterLabel(d.label, ++chapterNo) : '';
+    if(s.kind==='chapter') chapterNo++;
+    const label = s.kind === 'chapter' && !numberedHeading(s.title) ? chapterLabel(d.label, chapterNo) : '';
     return { kind: s.kind, title: s.title, notes, body: `<header class="section-head">${label ? `<div class="section-label">${label}</div>` : ''}<h1>${escape(s.title)}</h1></header>${s.kind === 'chapter' ? chapterOpening(html, d) : html}` };
   });
   const pub = project.publishing || {};

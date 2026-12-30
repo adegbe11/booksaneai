@@ -10,6 +10,7 @@ export function trimLabel(project: StudioProject) { return TRIMS[project.design.
 /** The measured book: every page laid out by the same engine that makes the PDF. */
 export function MeasuredPages({ project, sectionId, hidden = false, onPages, onLayout }: { project: StudioProject; sectionId: string; hidden?: boolean; onPages?: (pages: number | null, error: boolean) => void; onLayout?: (doc: Document) => void }) {
   const [html, setHtml] = useState('');
+  const [generation,refreshFrame] = useState(0);
   const [pages, setPages] = useState<number | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef(onPages);
@@ -23,7 +24,7 @@ export function MeasuredPages({ project, sectionId, hidden = false, onPages, onL
     const preview = frame.current?.contentWindow;
     if (page && preview) preview.scrollTo(0, page.getBoundingClientRect().top + preview.scrollY - 24);
   }, [pages, hidden, sectionId, project.sections]);
-  useEffect(() => { setPages(null); report.current?.(null, false); const timer = setTimeout(() => setHtml(printHtml(project)), 650); return () => clearTimeout(timer); }, [project]);
+  useEffect(() => { setPages(null); report.current?.(null, false); const timer = setTimeout(() => { setHtml(printHtml(project)); refreshFrame(n=>n+1); }, 650); return () => clearTimeout(timer); }, [project]);
   useEffect(() => {
     const listen = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
@@ -33,7 +34,7 @@ export function MeasuredPages({ project, sectionId, hidden = false, onPages, onL
     window.addEventListener('message', listen);
     return () => window.removeEventListener('message', listen);
   }, []);
-  return <iframe ref={frame} title="Measured book preview" className={hidden ? 'measure-frame' : 'print-preview-frame'} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined} sandbox="allow-scripts allow-same-origin" srcDoc={html}/>;
+  return <iframe key={generation} ref={frame} title="Measured book preview" className={hidden ? 'measure-frame' : 'print-preview-frame'} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined} sandbox="allow-scripts allow-same-origin" srcDoc={html}/>;
 }
 
 export type Device = 'kindle' | 'iphone' | 'ipad';

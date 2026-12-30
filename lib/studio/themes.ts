@@ -268,3 +268,7 @@ export function coverSize(trim: TrimId, pages: number, paper: 'white' | 'cream' 
   const spine = count * PAPER_THICKNESS[paper];
   return { pages: count, spine, width: 0.125 + w + spine + w + 0.125, height: h + 0.25, spineText: count >= 79 };
 }
+
+export function numberedHeading(title:string){
+ return /^chapter\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten)\.?$/i.test(title.trim());
+}
