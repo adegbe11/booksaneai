@@ -193,8 +193,8 @@ export function chapterLabel(kind: ChapterLabel, n: number): string {
 
 // Ornaments are drawn as SVG so they print the same with every font.
 const svg = (body: string, w: number, h: number) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`)}")`;
-const DIAMOND = svg(`<rect x='4' y='4' width='8' height='8' transform='rotate(45 8 8)' fill='#222'/>`, 16, 16);
-const FLOURISH = svg(`<path d='M2 8 H38 M62 8 H98' stroke='#222' stroke-width='1'/><path d='M38 8 C44 1 48 1 50 8 C52 15 56 15 62 8 C56 1 52 1 50 8 C48 15 44 15 38 8 Z' fill='none' stroke='#222' stroke-width='1.2'/><circle cx='50' cy='8' r='1.8' fill='#222'/>`, 100, 16);
+const DIAMOND = svg(`<rect x='4' y='4' width='8' height='8' transform='rotate(45 8 8)' fill='#000'/>`, 16, 16);
+const FLOURISH = svg(`<path d='M2 8 H38 M62 8 H98' stroke='#000' stroke-width='1'/><path d='M38 8 C44 1 48 1 50 8 C52 15 56 15 62 8 C56 1 52 1 50 8 C48 15 44 15 38 8 Z' fill='none' stroke='#000' stroke-width='1.2'/><circle cx='50' cy='8' r='1.8' fill='#000'/>`, 100, 16);
 
 /** Theme CSS shared by print and ebook. `forEbook` keeps reader-friendly choices (no fixed fonts, text ornaments). */
 export function themeCss(d: ResolvedDesign, forEbook = false): string {
@@ -212,9 +212,9 @@ export function themeCss(d: ResolvedDesign, forEbook = false): string {
   if (d.firstLine === 'small-caps') css += '.lead{font-variant:small-caps;letter-spacing:.04em}';
   if (d.firstLine === 'upper') css += '.lead{text-transform:uppercase;font-size:.88em;letter-spacing:.05em}';
   const orn: Record<Ornament, string> = {
-    none: '', rule: 'content:"";display:block;width:100%;border-top:.6pt solid #333;margin-top:.7em',
-    'short-rule': 'content:"";display:block;width:3em;border-top:.6pt solid #333;margin:.8em auto 0',
-    'double-rule': 'content:"";display:block;width:6em;height:3pt;border-top:.6pt solid #333;border-bottom:.6pt solid #333;margin:.8em auto 0',
+    none: '', rule: 'content:"";display:block;width:100%;border-top:.6pt solid currentColor;margin-top:.7em',
+    'short-rule': 'content:"";display:block;width:3em;border-top:.6pt solid currentColor;margin:.8em auto 0',
+    'double-rule': 'content:"";display:block;width:6em;height:3pt;border-top:.6pt solid currentColor;border-bottom:.6pt solid currentColor;margin:.8em auto 0',
     flourish: forEbook ? 'content:"~";display:block;margin-top:.4em' : `content:"";display:block;width:100px;height:16px;margin:.8em auto 0;background:${FLOURISH} center/contain no-repeat`,
     diamond: forEbook ? 'content:"\\25C6";display:block;margin-top:.4em;font-size:.6em' : `content:"";display:block;width:12px;height:12px;margin:.9em auto 0;background:${DIAMOND} center/contain no-repeat`,
   };
@@ -222,7 +222,7 @@ export function themeCss(d: ResolvedDesign, forEbook = false): string {
   // Scene breaks: markup carries "* * *" text; themes may swap it for a drawn ornament.
   const scene: Record<SceneBreak, string> = {
     asterisks: '', dots: '.scene-break span{display:none}.scene-break::before{content:"\\00B7\\2003\\00B7\\2003\\00B7"}',
-    rule: '.scene-break span{display:none}.scene-break::before{content:"";display:inline-block;width:3em;border-top:.6pt solid #333;vertical-align:middle}',
+    rule: '.scene-break span{display:none}.scene-break::before{content:"";display:inline-block;width:3em;border-top:.6pt solid currentColor;vertical-align:middle}',
     space: '.scene-break span{visibility:hidden}',
     diamond: forEbook ? '' : `.scene-break span{display:none}.scene-break::before{content:"";display:inline-block;width:10px;height:10px;background:${DIAMOND} center/contain no-repeat}`,
     flourish: forEbook ? '' : `.scene-break span{display:none}.scene-break::before{content:"";display:inline-block;width:90px;height:14px;background:${FLOURISH} center/contain no-repeat}`,
@@ -235,6 +235,7 @@ export function themeCss(d: ResolvedDesign, forEbook = false): string {
 export function chapterOpening(html: string, d: ResolvedDesign): string {
   if (d.dropCap === 'none' && d.firstLine === 'none') return html;
   return html.replace(/^<p((?: [^>]*)?)>([^<]+)/, (whole, attrs: string, text: string) => {
+    if (/class="(?:verse|letter)/.test(attrs)) return whole;
     let rest = text;
     let cap = '';
     if (d.dropCap !== 'none') {
@@ -275,6 +276,8 @@ export function coverSize(trim: TrimId, pages: number, paper: 'white' | 'cream' 
   return { pages: count, spine, width: 0.125 + w + spine + w + 0.125, height: h + 0.25, spineText: count >= 79 };
 }
 
+/** Prologues, epilogues and the like sit among the chapters but carry no number. */
+export function unnumberedHeading(title: string): boolean { return /^(prologue|epilogue|interlude|intermission|introduction|conclusion|coda)\s*(?:$|[:.\u2013\u2014-])/i.test(title.trim()); }
 export function numberedHeading(title:string){
  return /^chapter\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten)\.?$/i.test(title.trim());
 }

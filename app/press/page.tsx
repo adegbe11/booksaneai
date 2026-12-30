@@ -6,6 +6,7 @@ import {projectWords,type StudioProject} from '@/lib/studio/model';
 import {analyzeBook} from '@/lib/studio/analysis';
 import {batchExport} from '@/lib/studio/batch';
 import {ebookCoverBase64} from '@/lib/studio/cover';
+import ToolHeader from '@/components/site/ToolHeader';
 import './press.css';
 
 export default function Press(){
@@ -22,14 +23,14 @@ export default function Press(){
     if(!response.ok)throw Error('Print PDF unavailable. Try again from Studio.');
     return response.blob()
    }:undefined);
-   const link=document.createElement('a');link.download='Booksane-library.zip';link.href=URL.createObjectURL(result.blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+   const link=document.createElement('a');link.download='BookSane-library.zip';link.href=URL.createObjectURL(result.blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
    say(result.incomplete?result.incomplete+' incomplete. See Review.txt in the download.':'Download started. Keep your editable backups private.');
   }catch{say('Could not package this selection. Try fewer books.')}finally{wait(false)}
  }
- return <main className="press"><nav><Link href="/">Booksane</Link><Link href="/compare">Format a book →</Link></nav>
- <small>BOOKSANE PRESS</small><h1>Publish in batches.</h1><p>Choose books saved in this browser. Download their EPUBs, available covers, editable backups and a manuscript report together.</p>
- <div className="pressDesk"><div><button disabled={busy||!books.length} onClick={()=>pick(ids.length===books.length?[]:books.map(b=>b.id))}>{ids.length===books.length&&books.length?'Clear selection':'Select all'}</button>
- {books.map(b=>{const a=analyzeBook(b);return <article key={b.id}><label><input type="checkbox" disabled={busy} checked={ids.includes(b.id)} onChange={e=>pick(e.target.checked?[...ids,b.id]:ids.filter(i=>i!==b.id))}/><span><b>{b.title||'Untitled book'}</b><br/>{b.author} · {projectWords(b).toLocaleString()} words · {a.chapters} chapters</span></label>
- {!!a.notes.length&&<details><summary>{a.notes.length} review items</summary>{a.notes.map((note,i)=><p key={i}>{note.message}</p>)}</details>}<Link href={'/compare?book='+encodeURIComponent(b.id)}>Review book →</Link><Link href={'/room?book='+encodeURIComponent(b.id)}>Collaborate →</Link></article>})}</div>
- <aside><h2>Export options</h2>{local?<p>For print interiors, open Review book and choose Print or save as PDF.</p>:<label><input type="checkbox" disabled={busy} checked={pdf} onChange={e=>print(e.target.checked)}/>Include print interiors</label>}<p>{pdf?'Each selected manuscript will be sent to the BookSane PDF server.':'EPUBs and backups are generated on this device.'}</p><button disabled={busy||!ids.length} onClick={download}>Download ZIP · {ids.length} selected</button><p role="status">{status}</p></aside></div></main>
+ return <main className="toolPage press"><ToolHeader/><div className="toolBody">
+ <h1>Batch export</h1><p>Choose books saved in this browser. Download their EPUBs, available covers, editable backups and a manuscript report together.</p>
+ <div className="pressDesk"><div><button className="toolQuiet" disabled={busy||!books.length} onClick={()=>pick(ids.length===books.length?[]:books.map(b=>b.id))}>{ids.length===books.length&&books.length?'Clear selection':'Select all'}</button>
+ {books.map(b=>{const a=analyzeBook(b);return <article className="toolCard" key={b.id}><label><input type="checkbox" disabled={busy} checked={ids.includes(b.id)} onChange={e=>pick(e.target.checked?[...ids,b.id]:ids.filter(i=>i!==b.id))}/><span><b>{b.title||'Untitled book'}</b><br/>{[b.author,projectWords(b).toLocaleString()+' words',a.chapters+(a.chapters===1?' chapter':' chapters')].filter(Boolean).join(' · ')}</span></label>
+ {!!a.notes.length&&<details><summary>{a.notes.length} {a.notes.length===1?'item':'items'} to review</summary>{a.notes.map((note,i)=><p key={i}>{note.message}</p>)}</details>}<div className="toolLinks"><Link href={'/compare?book='+encodeURIComponent(b.id)}>Review book</Link><Link href={'/room?book='+encodeURIComponent(b.id)}>Collaborate</Link></div></article>})}</div>
+ <aside className="toolCard"><h2>Export options</h2>{local?<p>For print interiors, open Review book and choose Print or save as PDF.</p>:<label><input type="checkbox" disabled={busy} checked={pdf} onChange={e=>print(e.target.checked)}/>Include print interiors</label>}<p>{pdf?'Each selected manuscript will be sent to the BookSane PDF server.':'EPUBs and backups are generated on this device.'}</p><button className="toolButton" disabled={busy||!ids.length} onClick={download}>Download ZIP · {ids.length} selected</button><p role="status">{status}</p></aside></div></div></main>
 }

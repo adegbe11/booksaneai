@@ -1,5 +1,6 @@
 import { validCover, type CoverSettings } from './cover';
 import { validListing, type Listing } from './listing';
+import { validComments, type BookComment } from './comments';
 import { OVERRIDE_VALUES, THEME_IDS, TRIM_IDS, type DesignOverrides, type TrimId } from './themes';
 
 export type SectionKind = 'chapter' | 'frontmatter' | 'backmatter' | 'part';
@@ -12,13 +13,14 @@ export interface StudioSection { id: string; kind: SectionKind; title: string; d
 export interface StudioProject {
   schemaVersion: 2; id: string; title: string; subtitle: string; author: string; language: string;
   createdAt: number; updatedAt: number; revision: number;
-  design: { theme: string; trim: TrimId; fontSize: number; lineHeight: number; recto: boolean; gutter?: number; endBlank?: boolean; tracking?: number; outside?: number; opening?: number; indent?: number; minLines?: number; hyphenate?: boolean } & DesignOverrides;
+  design: { theme: string; trim: TrimId; fontSize: number; lineHeight: number; recto: boolean; gutter?: number; endBlank?: boolean; tracking?: number; outside?: number; opening?: number; indent?: number; minLines?: number; hyphenate?: boolean; justify?: boolean } & DesignOverrides;
   sections: StudioSection[];
   importReport?: { filename: string; messages: string[]; sourceWords: number; importedWords: number };
   publishing?: Publishing;
   goals?: Goals;
   cover?: CoverSettings;
   listing?: Listing;
+  comments?: BookComment[];
 }
 
 export function emptyDocument(): DocumentNode { return { type: 'doc', content: [{ type: 'paragraph' }] }; }
@@ -40,7 +42,17 @@ export function documentText(node: DocumentNode): string {
   if (node.type === 'text') return node.text || '';
   if (node.type === 'hardBreak') return '\n';
   const children = (node.content || []).map(documentText);
-  return children.join(['doc', 'bulletList', 'orderedList', 'table', 'tableRow', 'listItem'].includes(node.type || '') ? '\n' : '') + (['paragraph', 'heading', 'tableCell', 'tableHeader'].includes(node.type || '') ? '\n' : '');
+  return children.join(['doc', 'bulletList', 'orderedList', 'table', 'tableRow', 'listItem'].includes(node.type || '') ? '\n' : '') + (['paragraph', 'heading', 'message', 'tableCell', 'tableHeader'].includes(node.type || '') ? '\n' : '');
+}
+/**
+ * How a front page behaves in print. Dedication, copyright and epigraph pages stand alone: no heading, header or page number,
+ * and no line in the contents. Everything else is ordinary front matter.
+ */
+export type PageRole = 'halftitle' | 'dedication' | 'copyright' | 'epigraph' | 'text';
+export function pageRole(section: { kind: SectionKind | string; title: string }): PageRole {
+  if (section.kind !== 'frontmatter') return 'text';
+  const name = section.title.trim().replace(/[.:]$/, '');
+  return /^half[- ]title(?: page)?$/i.test(name) ? 'halftitle' : /^dedication$/i.test(name) ? 'dedication' : /^(copyright|copyright page|copyright notice|colophon)$/i.test(name) ? 'copyright' : /^epigraph$/i.test(name) ? 'epigraph' : 'text';
 }
 export function words(text: string): number { return (text.match(/\S+/gu) || []).length; }
 export function projectWords(project: StudioProject): number { return project.sections.reduce((n, section) => n + words(documentText(section.document)), 0); }
@@ -64,12 +76,22 @@ export function documentHtml(node: DocumentNode, notes?: string[]): string {
     const n = notes.length;
     return `<a class="noteref" epub:type="noteref" role="doc-noteref" href="#fn-${n}" id="fnref-${n}">${n}</a>`;
   }
+  // Verse and letters become ordinary paragraphs with a class, so a long poem can still break across pages line by line.
+  if (node.type === 'verse' || node.type === 'letter') return (node.content || []).map((child, i, all) => {
+    const place = `${i === 0 ? ' first' : ''}${i === all.length - 1 ? ' last' : ''}`;
+    return documentHtml(child, notes).replace(/^<p/, `<p class="${node.type}${place}"`);
+  }).join('');
   const content = (node.content || []).map(child => documentHtml(child, notes)).join('');
+  if (node.type === 'message') return `<div class="msg msg-${node.attrs?.from === 'me' ? 'me' : 'them'}">${node.attrs?.name ? `<p class="msg-name">${escape(String(node.attrs.name))}</p>` : ''}<p>${content}</p></div>`;
   if (node.type === 'callout') { const tone = ['note', 'tip', 'warning', 'quote'].includes(String(node.attrs?.tone)) ? String(node.attrs?.tone) : 'note'; return `<aside class="callout callout-${tone}">${content}</aside>`; }
   const tags: Record<string, string> = { paragraph: 'p', heading: `h${Math.max(2, Math.min(3, Number(node.attrs?.level) || 2))}`, blockquote: 'blockquote', bulletList: 'ul', orderedList: 'ol', listItem: 'li', table: 'table', tableRow: 'tr', tableCell: 'td', tableHeader: 'th', codeBlock: 'pre' };
   if (node.type === 'hardBreak') return '<br/>';
   if (node.type === 'horizontalRule') return '<p class="scene-break" role="separator"><span>* * *</span></p>';
-  if (node.type === 'image' && typeof node.attrs?.src === 'string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(node.attrs.src)) return `<img src="${node.attrs.src}" alt="${escape(String(node.attrs.alt || ''))}"/>`;
+  if (node.type === 'image' && typeof node.attrs?.src === 'string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(node.attrs.src)) {
+    const img = `<img src="${node.attrs.src}" alt="${escape(String(node.attrs.alt || ''))}"/>`;
+    const caption = String(node.attrs.caption || '').trim(), full = node.attrs.layout === 'full';
+    return caption || full ? `<figure class="picture${full ? ' plate' : ''}">${img}${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure>` : img;
+  }
   const tag = tags[node.type || ''];
   const align = node.attrs?.textAlign;
   const style = ['left', 'center', 'right', 'justify'].includes(String(align)) ? ` style="text-align:${align}"` : '';
@@ -78,9 +100,9 @@ export function documentHtml(node: DocumentNode, notes?: string[]): string {
 }
 
 export function readProject(value: unknown): StudioProject {
-  if (!value || typeof value !== 'object') throw new Error('Invalid Booksane project.');
+  if (!value || typeof value !== 'object') throw new Error('Invalid BookSane project.');
   const p = value as StudioProject;
-  if (p.schemaVersion !== 2 || typeof p.id !== 'string' || typeof p.title !== 'string' || typeof p.author !== 'string' || typeof p.subtitle !== 'string' || !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(p.language) || !Number.isFinite(p.revision) || !Number.isFinite(p.createdAt) || !Number.isFinite(p.updatedAt) || !Array.isArray(p.sections) || p.sections.length > 1000) throw new Error('Unsupported or damaged Booksane project.');
+  if (p.schemaVersion !== 2 || typeof p.id !== 'string' || typeof p.title !== 'string' || typeof p.author !== 'string' || typeof p.subtitle !== 'string' || !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(p.language) || !Number.isFinite(p.revision) || !Number.isFinite(p.createdAt) || !Number.isFinite(p.updatedAt) || !Array.isArray(p.sections) || p.sections.length > 1000) throw new Error('Unsupported or damaged BookSane project.');
   if (!p.design || !THEME_IDS.includes(p.design.theme) || !TRIM_IDS.includes(p.design.trim) || !(p.design.fontSize >= 8 && p.design.fontSize <= 24) || !(p.design.lineHeight >= 1.1 && p.design.lineHeight <= 2) || typeof p.design.recto !== 'boolean' || !(p.design.gutter === undefined || (p.design.gutter >= 0.5 && p.design.gutter <= 1.5)) || !(p.design.endBlank === undefined || typeof p.design.endBlank === 'boolean')) throw new Error('Invalid book design settings.');
   for (const [key, allowed] of Object.entries(OVERRIDE_VALUES)) { const v = (p.design as unknown as Record<string, unknown>)[key]; if (v !== undefined && !allowed.includes(v as string | boolean)) throw new Error('Invalid book design settings.'); }
   for (const [key,min,max] of [['tracking',-1,5],['outside',.5,1],['opening',0,1.5],['indent',0,3],['minLines',2,5]] as const) {
@@ -88,13 +110,16 @@ export function readProject(value: unknown): StudioProject {
     if(n!==undefined&&(!Number.isFinite(n)||n<min||n>max||(key==='minLines'&&!Number.isInteger(n))))throw Error('Invalid typesetting value.');
   }
   if(p.design.hyphenate!==undefined&&typeof p.design.hyphenate!=='boolean')throw Error('Invalid hyphenation.');
-  const supported = new Set(['doc', 'text', 'paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'listItem', 'table', 'tableRow', 'tableCell', 'tableHeader', 'hardBreak', 'horizontalRule', 'image', 'codeBlock', 'callout', 'footnote']);
+  if(p.design.justify!==undefined&&typeof p.design.justify!=='boolean')throw Error('Invalid alignment.');
+  const supported = new Set(['doc', 'text', 'paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'listItem', 'table', 'tableRow', 'tableCell', 'tableHeader', 'hardBreak', 'horizontalRule', 'image', 'codeBlock', 'callout', 'footnote', 'verse', 'letter', 'message']);
   let nodes = 0;
   const validate = (node: DocumentNode, depth: number) => {
     if (!node || !supported.has(node.type || '') || depth > 30 || ++nodes > 500000 || (node.text !== undefined && typeof node.text !== 'string') || (node.content !== undefined && !Array.isArray(node.content)) || (node.marks !== undefined && !Array.isArray(node.marks))) throw new Error('Unsupported document content.');
     for (const mark of node.marks || []) if (!mark || !['bold', 'italic', 'underline', 'strike', 'code', 'link'].includes(mark.type)) throw new Error('Unsupported text formatting.');
     if (node.type === 'footnote' && (typeof node.attrs?.note !== 'string' || node.attrs.note.length > 4000)) throw new Error('Invalid footnote.');
     if (node.type === 'callout' && !['note', 'tip', 'warning', 'quote', undefined].includes(node.attrs?.tone as string | undefined)) throw new Error('Invalid callout.');
+    if (node.type === 'message' && (!['me', 'them', undefined].includes(node.attrs?.from as string | undefined) || String(node.attrs?.name ?? '').length > 80)) throw new Error('Invalid text message.');
+    if (node.type === 'image' && (String(node.attrs?.caption ?? '').length > 500 || ![undefined, null, 'normal', 'full'].includes(node.attrs?.layout as string | undefined))) throw new Error('Invalid image settings.');
     if (node.type === 'image' && (typeof node.attrs?.src !== 'string' || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(node.attrs.src))) throw new Error('Images must be embedded PNG or JPEG files.');
     (node.content || []).forEach(child => validate(child, depth + 1));
   };
@@ -112,6 +137,7 @@ export function readProject(value: unknown): StudioProject {
   }
   if (p.cover !== undefined && !validCover(p.cover)) throw new Error('Invalid cover settings.');
   if (p.listing !== undefined && !validListing(p.listing)) throw new Error('Invalid store details.');
+  if (p.comments !== undefined && !validComments(p.comments)) throw new Error('Invalid comments.');
   const g = p.goals;
   if (g !== undefined && (typeof g !== 'object' || !(g.target === undefined || (Number.isInteger(g.target) && g.target >= 0 && g.target <= 10000000)) || !(g.daily === undefined || (Number.isInteger(g.daily) && g.daily >= 0 && g.daily <= 1000000)) || !(g.history === undefined || (typeof g.history === 'object' && Object.entries(g.history).every(([d, n]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(n)))))) throw new Error('Invalid writing goals.');
   return p;
@@ -128,7 +154,7 @@ export function studioChecks(project: StudioProject): StudioFinding[] {
     (node.content || []).forEach(child => inspect(child, sectionId));
   };
   for (const s of project.sections) {
-    if (s.kind !== 'part' && !documentText(s.document).trim() && !documentHtml(s.document).includes('<img')) findings.push({ level: 'warning', message: `“${s.title}” is empty.`, sectionId: s.id });
+    if (s.kind !== 'part' && pageRole(s) !== 'halftitle' && !documentText(s.document).trim() && !documentHtml(s.document).includes('<img')) findings.push({ level: 'warning', message: `“${s.title}” is empty.`, sectionId: s.id });
     inspect(s.document, s.id);
   }
   return findings;

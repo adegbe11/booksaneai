@@ -103,7 +103,18 @@ const STOP = new Set(('a about above after again against all am an and any are a
   'said says say like one two get got go went going come came back know knew thought think see saw look looked made make way time day days thing things even still just really much many also well yet ever never every something nothing anything someone everyone around away again always maybe perhaps must might shall upon toward towards each little long first last next another without within could would should may let')
   .split(/\s+/));
 
+/** Words that repeat in any story but that nobody types into a store: actions, counting words, everyday describing words. */
+const DULL = /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand|half|several|few|dozen|good|bad|big|small|little|old|young|new|same|next|front|back|left|right|full|empty|open|closed|other|better|best|whole|entire|gone|given|taken|made|kept|slept|dreamed|told|asked|stood|sat|ran|held|felt|heard|left|found|brought|turned|began|begun|became|counted|wore|wrote|spoke|broke|fell|rose|lay|took|gave|put|set|let|saw|shook|smiled|nodded|yesterday|tomorrow|today|tonight|morning|afternoon|evening|night|hour|hours|minute|minutes|moment|week|weeks|month|months|year|years|hand|hands|eyes|head|face|door|room|table|chair|window|shoes|floor|side|end|man|woman|people|person)$/;
+/** Places, creatures, callings and subjects that readers do search for. A phrase needs one of these to be offered. */
+const TOPIC = /^(lighthouse|harbou?r|island|village|castle|palace|manor|mansion|cottage|farm|ranch|forest|jungle|desert|mountain|ocean|sea|river|beach|lake|garden|bakery|bookshop|library|school|academy|college|hospital|hotel|prison|church|monastery|temple|ship|submarine|train|space|planet|galaxy|station|colony|robot|android|alien|dragon|witch|wizard|vampire|werewolf|ghost|demon|angel|fae|fairy|mermaid|magic|curse|prophecy|kingdom|empire|throne|queen|prince|princess|knight|pirate|cowboy|detective|spy|assassin|murder|killer|crime|heist|kidnapping|conspiracy|war|soldier|army|navy|marine|refugee|slavery|plague|pandemic|apocalypse|wedding|marriage|divorce|romance|billionaire|doctor|nurse|teacher|chef|artist|musician|keeper|orphan|twin|sister|brother|widow|grief|cancer|addiction|recovery|anxiety|depression|trauma|healing|prayer|faith|bible|gospel|meditation|mindfulness|yoga|habit|leadership|marketing|startup|business|investing|money|budget|career|productivity|parenting|baby|toddler|puppy|dog|cat|horse|wolf|recipe|baking|cooking|vegan|diet|fitness|gardening|travel|treasure|mystery|secret|revenge|storm|winter|christmas|halloween)(?:s|es)?$/;
+const searchable = (w: string) => !DULL.test(w) && !/(ed|ly)$/.test(w) && !(/ing$/.test(w) && !/^(wedding|king|spring|building|wing|ring|string)$/.test(w));
+
+export const GENRE_NAMES: Record<string, string> = { romance: 'Romance', thriller: 'Thriller and crime', mystery: 'Mystery', fantasy: 'Fantasy', 'sci-fi': 'Science fiction', gothic: 'Horror and gothic', literary: 'Literary fiction', historical: 'Historical fiction', children: 'Children’s', poetry: 'Poetry', memoir: 'Memoir', devotional: 'Faith and devotional', business: 'Business', 'self-help': 'Self-help' };
 const SEEDS: Record<string, string[]> = {
+  literary: ['literary fiction', 'family saga', 'coming of age', 'character driven fiction', 'womens fiction', 'family secrets'],
+  historical: ['historical fiction', 'world war 2 fiction', 'victorian historical', 'historical romance', 'historical mystery', 'family saga'],
+  children: ['bedtime stories', 'picture story ages 4 to 8', 'early readers', 'animal stories for kids', 'friendship stories', 'read aloud stories'],
+  poetry: ['modern poetry', 'love poems', 'poetry collection', 'nature poems', 'healing poetry', 'grief poetry'],
   romance: ['contemporary romance', 'slow burn romance', 'small town romance', 'second chance romance', 'enemies to lovers', 'romantic comedy'],
   thriller: ['psychological thriller', 'crime thriller', 'suspense thriller', 'detective thriller', 'mystery thriller suspense', 'serial killer thriller'],
   fantasy: ['epic fantasy', 'fantasy adventure', 'sword and sorcery', 'magic school fantasy', 'dragon fantasy', 'coming of age fantasy'],
@@ -117,8 +128,9 @@ const SEEDS: Record<string, string[]> = {
 };
 
 /** Keyword ideas: phrases the manuscript uses again and again (character names left out), plus common searches for its genre. */
-export function keywordIdeas(p: StudioProject, limit = 12): { phrases: string[]; genre?: string; seeds: string[] } {
-  const text = p.sections.filter(s => s.kind !== 'frontmatter').map(s => documentText(s.document)).join('\n').slice(0, 400000);
+export function keywordIdeas(p: StudioProject, limit = 12, chosen?: string): { phrases: string[]; genre?: string; seeds: string[] } {
+  const chapters = p.sections.filter(s => s.kind === 'chapter').map(s => documentText(s.document));
+  const text = chapters.join('\n').slice(0, 400000);
   const caps = new Map<string, [number, number]>();
   for (const m of text.matchAll(/(^|[^.!?]\s+)([\p{L}’']+)/gu)) {
     const w = m[2]; const k = w.toLowerCase(); const c = caps.get(k) || [0, 0];
@@ -128,17 +140,17 @@ export function keywordIdeas(p: StudioProject, limit = 12): { phrases: string[];
   const counts = new Map<string, number>();
   for (const sentence of text.toLowerCase().split(/[.!?;:\n—–()"“”]+/)) {
     const ws = sentence.match(/[\p{L}’']+/gu) || [];
-    for (let n = 2; n <= 3; n++) for (let i = 0; i + n <= ws.length; i++) {
+    for (const n of [2]) for (let i = 0; i + n <= ws.length; i++) {
       const g = ws.slice(i, i + n);
-      if (STOP.has(g[0]) || STOP.has(g[n - 1]) || g.some(w => w.length < 3 || name(w) || /’|'/.test(w)) || g.filter(w => STOP.has(w)).length > 1) continue;
+      if (STOP.has(g[0]) || STOP.has(g[n - 1]) || g.some(w => w.length < 4 || name(w) || /’|'/.test(w) || !searchable(w)) || !g.some(w => TOPIC.test(w))) continue;
       const k = g.join(' ');
       counts.set(k, (counts.get(k) || 0) + 1);
     }
   }
   const taken = new Set(`${p.title} ${p.subtitle}`.toLowerCase().match(/[\p{L}\d]+/gu) || []);
-  const phrases = [...counts].filter(([k, c]) => c >= 3 && !k.split(' ').every(w => taken.has(w))).sort((a, b) => b[1] * b[0].split(' ').length - a[1] * a[0].split(' ').length).map(([k]) => k);
+  const phrases = [...counts].filter(([k, c]) => c >= 3 && (chapters.length < 3 || chapters.filter(t => t.toLowerCase().includes(k)).length > 1) && !k.split(' ').every(w => taken.has(w))).sort((a, b) => b[1] * b[0].split(' ').length - a[1] * a[0].split(' ').length).map(([k]) => k);
   const unique = phrases.filter((k, i) => !phrases.slice(0, i).some(o => o.includes(k) || k.includes(o))).slice(0, limit);
-  const genre = bookGenre(p);
+  const genre = chosen || bookGenre(p);
   return { phrases: unique, genre, seeds: genre ? SEEDS[genre] || [] : [] };
 }
 

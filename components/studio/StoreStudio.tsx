@@ -9,7 +9,7 @@ import { studioEpub } from '@/lib/studio/publication';
 import { ebookCoverBase64 } from '@/lib/studio/cover';
 import {
   DESCRIPTION_LIMIT, KEYWORD_LIMIT, KEYWORD_SLOTS, checkDescription, checkKeyword, descriptionHtml, descriptionText, draftDescription,
-  keywordDuplicates, keywordIdeas, listingKit, sampleEdition, type Listing,
+  GENRE_NAMES, keywordDuplicates, keywordIdeas, listingKit, sampleEdition, type Listing,
 } from '@/lib/studio/listing';
 
 function save(blob: Blob, name: string) {
@@ -58,7 +58,8 @@ export default function StoreStudio({ project, change }: { project: StudioProjec
   const checks = checkDescription(l.description);
   const keys = Array.from({ length: KEYWORD_SLOTS }, (_, i) => l.keywords?.[i] || '');
   const dups = keywordDuplicates(keys);
-  const ideas = useMemo(() => keywordIdeas(project), [project.sections, project.title, project.subtitle]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [kind, setKind] = useState('');
+  const ideas = useMemo(() => keywordIdeas(project, 12, kind || undefined), [kind, project.sections, project.title, project.subtitle]); // eslint-disable-line react-hooks/exhaustive-deps
   const used = new Set(keys.map(k => k.trim().toLowerCase()));
   const chapterCount = project.sections.filter(s => s.kind === 'chapter').length;
   const take = Math.min(chapters, Math.max(1, Math.min(5, chapterCount)));
@@ -111,10 +112,10 @@ export default function StoreStudio({ project, change }: { project: StudioProjec
             </li>;
           })}
         </ol>
-        {(ideas.seeds.length > 0 || ideas.phrases.length > 0) && <div className="keyword-ideas">
-          <span className="builder-title">Ideas</span>
+        <div className="keyword-ideas">
+          <label className="idea-kind">Ideas for<select aria-label="Kind of book" value={ideas.genre || ''} onChange={e => setKind(e.target.value)}><option value="" disabled>Choose the kind of book</option>{Object.entries(GENRE_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
           <div>{[...ideas.seeds, ...ideas.phrases].filter(k => !used.has(k)).slice(0, 16).map(k => <button key={k} className="idea-chip" onClick={() => addIdea(k)} disabled={keys.every(x => x.trim())}><Plus size={12}/>{k}</button>)}</div>
-        </div>}
+        </div>
       </div>
 
       <div className="store-card">

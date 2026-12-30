@@ -1,0 +1,121 @@
+.booksane-studio.premium{
+ --ink:#192c28;--muted:#586965;--line:#dfe6e3;--paper:#fff;--paper-2:#f6f8f7;--green:#115849;--green-d:#103f36;--mint:#dcefe8;--red:#176653;--sun:#e4ede8;
+}
+.premium.booksane-studio :is(.workspace-header,.book-navigator,.studio-inspector,.ds-themes,.ds-custom,.navigator-bottom,.writing-toolbar,.canvas-breadcrumb,.canvas-status,.inspector-tabs,.context-guide){
+ border-color:var(--line);border-width:1px;border-style:solid none;box-shadow:none
+}
+.premium.booksane-studio :is(.book-navigator,.ds-themes){border-style:none solid none none}
+.premium.booksane-studio :is(.studio-inspector,.ds-custom){border-style:none none none solid}
+.premium.booksane-studio .logo-symbol{transform:none}
+.premium.booksane-studio .workspace-modes{background:#eef2f0;border:0;border-radius:12px;padding:4px}
+.premium.booksane-studio .workspace-modes button.active{background:white;color:var(--green);box-shadow:0 1px 5px #163c3022}
+.premium.booksane-studio :is(.primary,.secondary,.studio-modal,.studio-modal:has(.dialog-buddy),.section-item,.manuscript-sheet,.context-guide){border:1px solid var(--line);box-shadow:none}
+.premium.booksane-studio .studio-modal{border-radius:20px;box-shadow:0 26px 90px #112c2733}
+.premium.booksane-studio .dialog-buddy{display:none}
+.premium.booksane-studio .section-item{border-color:transparent;font-weight:400;border-radius:8px}
+.premium.booksane-studio .section-item.selected{background:var(--mint);color:var(--green-d);box-shadow:none;font-weight:600}
+.premium.booksane-studio .manuscript-scroll{background:#fff}
+.premium.booksane-studio .manuscript-sheet{border:none;padding:clamp(22px,3vw,60px) clamp(6px,2vw,40px)}
+.premium.booksane-studio .context-guide{background:#f2f8f5;border-radius:12px}
+.premium.booksane-studio .eyebrow{background:none;padding:0;color:var(--muted);letter-spacing:.13em}
+.premium.booksane-studio .inspector-tabs{background:white;position:sticky;top:0;z-index:3;display:flex;justify-content:space-evenly;gap:2px;padding:0 4px}
+.premium.booksane-studio .inspector-tabs button{font:600 12px SiteSans,sans-serif;flex:0 1 auto;padding:14px 4px}
+
+.booksane-studio.premium :is(.focusToggle,.mobileProof){font:600 12px SiteSans,sans-serif;background:white;border:1px solid var(--line);border-radius:9px;color:var(--green);padding:9px 12px;white-space:nowrap}
+.booksane-studio.premium :is(.focusToggle[aria-pressed=true]){background:var(--green);color:white}
+.booksane-studio.premium :is(.focusToggle,.mobileProof):hover{box-shadow:0 2px 6px #17372d24}
+@media(min-width:901px){
+ .premium .mobileProof{display:none}
+ .premium.workspace-mode-write .workspace-body{grid-template-columns:clamp(180px,17vw,265px) minmax(0,1fr) clamp(260px,26vw,435px)}
+ .premium.workspace-mode-write .workspace-body.isFocused{grid-template-columns:minmax(0,1fr)}
+ .premium .isFocused :is(.book-navigator,.studio-inspector,.context-guide){display:none}
+}
+@media(max-width:900px){
+ .premium .focusToggle{display:none}
+ .premium .studio-inspector{min-width:0}
+ .premium .canvas-breadcrumb{min-height:44px}
+}
+
+/* Shared controls for design, covers, store listings and publishing. */
+.booksane-studio.premium :is(.ds-seg,.ds-pager button,.theme-card,.cover-card,.modal-close,.import-dropzone,.help-stages button,.help-stages li,.export-options button,.export-review,.backup-button,.boxset-item,.import-counts,.tidy-list,.cover-style,.upload-face,.proof-group ul,.proof-fix,.proof-cta,.store-card,.desc-editor,.snapshot,.finding,.checks-good,.review-note){
+ border:1px solid #d5dfdb;box-shadow:0 2px 6px #143b2c06;border-radius:13px;
+}
+.booksane-studio.premium :is(.theme-card,.cover-style,.store-card,.export-options button){background:white;box-shadow:0 3px 12px #16392f08}
+.booksane-studio.premium :is(.theme-card.selected,.cover-style.on,.palette-row button.on){border-color:var(--green);box-shadow:0 0 0 1px var(--green);background-color:#edf8f3}
+.booksane-studio.premium :is(.theme-card,.cover-style,.export-options button,.proof-cta):hover:not(:disabled){border-color:#6a998d;box-shadow:0 5px 15px #16392f10;transform:none}
+.booksane-studio.premium :is(.ds-seg,.workspace-modes){background:#edf1ef;padding:4px;box-shadow:inset 0 0 0 1px #18352b08}
+.booksane-studio.premium .ds-seg button.on{background:white;color:var(--green);box-shadow:0 1px 5px #163c3022}
+.booksane-studio.premium :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],.section-title-input),select,textarea){border:1px solid #cdd9d4;box-shadow:none;border-radius:9px}
+.booksane-studio.premium .folioTools input{border:none!important}
+.booksane-studio.premium :is(button,input,select,textarea,a):focus-visible{outline:2px solid #22826b;outline-offset:2px}
+.booksane-studio.premium .export-modal .proof-cta:first-of-type{background:var(--green)}
+.booksane-studio.premium .export-modal p+.proof-cta{background:var(--green);color:white;min-height:50px}
+.booksane-studio.premium .export-modal p+.proof-cta *{color:inherit}
+.booksane-studio.premium .export-modal .proof-cta+.proof-cta{background:#f2f7f5;color:var(--green)}
+.premium .formatHeading{font:600 15px SiteSans,sans-serif;margin:24px 0 10px}
+.premium .export-options{margin:0 0 20px;gap:12px}
+.premium.booksane-studio .export-options button{padding:18px;gap:8px;color:var(--green)}
+.premium.booksane-studio .export-options strong{font:600 15px SiteSans,sans-serif;color:var(--ink)}
+.premium.booksane-studio .export-options span{font-size:13px;line-height:1.5;color:var(--muted)}
+.premium.booksane-studio .export-options small{font-size:12px;margin-top:auto;padding-top:6px}
+@media(max-width:640px){
+ .premium.booksane-studio .export-options{grid-template-columns:1fr}
+ .premium.booksane-studio .export-options button{display:grid;grid-template-columns:24px 1fr;gap:6px 12px;padding:15px}
+ .premium .export-options button :is(strong,span,small){grid-column:2}
+ .premium .export-options button>svg{grid-row:1/4}
+ .premium .studio-modal.export-modal{padding:22px 18px;max-height:92dvh;overflow-y:auto}
+ .premium .studio-modal.export-modal h2{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+ .premium :is(.theme-card,.cover-style,.export-options button,.folioVolume,.folio-book){transition:none}
+}
+.booksane-studio.premium .studio-modal:has(.dialog-buddy){
+ overflow-y:auto;overscroll-behavior:contain;margin:0;max-height:90dvh
+}
+.booksane-studio.premium .studio-modal.export-modal{padding:clamp(20px,3vw,32px)}
+.booksane-studio.premium .export-modal .modal-close{position:sticky;top:0;float:right;z-index:3;background:white}
+@media(min-width:740px){
+ .booksane-studio.premium .export-modal{max-width:780px}
+ .booksane-studio.premium .export-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .booksane-studio.premium .export-options:has(>button:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.proofShelf{background:linear-gradient(155deg,#eff3f2,#dbe2e0);display:flex;flex-direction:column;align-items:center;padding:15px 14px 18px;gap:12px;min-width:0}
+.proofShelf.expanded{position:fixed;inset:0;z-index:500;overflow:auto;padding:20px}
+.proofTop,.proofTop>div,.proofTurns,.proofLinks,.proofTurns label,.proofShelf button{display:flex;align-items:center;justify-content:center;gap:5px}
+.proofShelf .proofTop{justify-content:space-between;width:100%;max-width:520px}
+.proofTop>div{background:#dce4e1;padding:3px;border-radius:11px;gap:0}
+.premium .proofShelf button{font:600 12px SiteSans,sans-serif;padding:9px 8px;color:#294a41;cursor:pointer;border:none;background:none;border-radius:8px;line-height:1.2}
+.premium .proofShelf button:hover{background:#ffffff80}
+.premium .proofShelf button[aria-pressed=true],.premium .proofTurns button{background:white;box-shadow:0 1px 5px #172f2620}
+.premium .proofShelf button:disabled{opacity:.42;cursor:default}
+.proofStage{width:100%;height:clamp(320px,53vh,660px);position:relative;display:grid;place-items:center;min-height:0}
+.proofShelf.expanded .proofStage{flex:1;min-height:310px}
+.premium .proofStage iframe{border:0;position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;background:transparent;filter:drop-shadow(0 6px 6px #19332c1c);margin:auto}
+.premium .proofStage.mode1 iframe,.premium .proofStage.mode2 iframe{background:white;border:10px solid #222927;border-radius:22px;width:min(100%,520px)}
+.premium .proofStage.mode2 iframe{width:min(100%,275px);border-radius:32px;border-width:7px}
+.proofStage>span{position:absolute;background:#153e35;color:white;border-radius:16px;padding:7px 12px;bottom:15px;font-size:12px}
+.proofShelf .proofTurns{gap:16px;font-size:12px;color:#38564f}
+.premium .proofTurns label select{padding:4px 5px;width:auto;min-width:46px;color:#163f35;background:white;font-size:13px}
+.premium .proofShelf .jumpBook{background:#fffaf0;color:#745124;max-width:100%;overflow-wrap:anywhere}
+.premium .proofLinks{gap:3px;flex-wrap:wrap}
+.premium .proofLinks button{font-size:11.5px;padding:9px 7px}
+.premium .proofLinks button:last-child{background:#145849;color:white}
+@media(min-width:1050px){
+ .premium.workspace-mode-write .workspace-body:not(.isFocused){grid-template-columns:clamp(185px,16vw,270px) minmax(0,1fr) clamp(322px,29vw,500px)}
+
+}
+@media(max-width:1050px){.proofTop button svg{display:none}.proofTop>button svg{display:block}}
+
+.premium.booksane-studio .section-item{height:auto;min-height:40px;border:0;gap:8px;padding:10px 8px;line-height:1.36}
+.premium.booksane-studio .section-item span{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.premium.booksane-studio .section-item small{font-variant-numeric:tabular-nums;margin-left:auto}
+.premium.booksane-studio .section-item svg{flex-shrink:0}
+.premium.booksane-studio .manuscript-sheet{border:none;box-shadow:none;padding-top:clamp(28px,5vh,65px)}
+.premium.booksane-studio .manuscript-sheet .section-title-input{font-size:clamp(30px,2.9vw,45px);letter-spacing:-.025em}
+.premium .openingTools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.premium .openingTools button{border:1px solid #163a3020;color:#214139;padding:6px 12px}
+.premium .openingTools button[aria-pressed=true]{color:white;background:#145849}
+.premium .openingTools b{font:18px Georgia,serif}
+.premium .proofShelf:not(.expanded){gap:10px}
+.premium .proofShelf:not(.expanded) .proofStage{height:clamp(260px,calc(100dvh - 345px),670px)}
+@media(max-width:900px){.premium .proofShelf:not(.expanded) .proofStage{height:60vh}}

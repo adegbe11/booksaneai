@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 import { readProject } from '@/lib/studio/model';
-import { printHtml } from '@/lib/studio/publication';
+import { LAYOUT_SCRIPTS, printHtml } from '@/lib/studio/publication';
 import { findGhostscript, toPdfX1a } from '@/lib/server/pdfx';
 
 export const runtime = 'nodejs';
@@ -38,13 +38,15 @@ export async function POST(request: NextRequest) {
   rendering = true;
   let browser;
   try {
-    const script = await readFile(path.join(process.cwd(), 'public/layout/paged.polyfill.js'), 'utf8');
     let html = printHtml(project);
     // Embed every font the book uses, so the PDF never depends on the server's fonts.
     const fontUrls = [...new Set(html.match(/\/fonts\/(?:lib\/)?[a-z0-9-]+\.woff2/g) || [])];
     const fonts = await Promise.all(fontUrls.map(async url => [url, (await readFile(path.join(process.cwd(), 'public', url))).toString('base64')] as const));
     for (const [url, data] of fonts) html = html.split(`url('${url}')`).join(`url('data:font/woff2;base64,${data}')`);
-    html = html.replace('<script src="/layout/paged.polyfill.js"></script>', () => `<script>${script.replace(/<\/script/gi, '<\\/script')}</script>`);
+    for (const src of LAYOUT_SCRIPTS) {
+      const script = await readFile(path.join(process.cwd(), 'public', src), 'utf8');
+      html = html.replace(`<script src="${src}"></script>`, () => `<script>${script.replace(/<\/script/gi, '<\\/script')}</script>`);
+    }
     browser = await launchBrowser();
     const page = await browser.newPage();
     await page.setRequestInterception(true);

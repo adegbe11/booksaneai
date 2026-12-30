@@ -1,7 +1,7 @@
 // Automatic manuscript clean-up. Runs in the browser, no internet, no AI.
 // Every fix belongs to a category; the author can switch any category off and Booksane
 // re-runs the clean-up from the untouched original, so nothing is ever lost.
-import { documentText, newSection, words, type DocumentNode, type SectionKind, type StudioProject, type StudioSection } from './model';
+import { documentText, newSection, pageRole, words, type DocumentNode, type SectionKind, type StudioProject, type StudioSection } from './model';
 import { THEMES } from './themes';
 
 export type FixKind = 'quotes' | 'dashes' | 'spaces' | 'blank' | 'scenes' | 'chapters' | 'titles' | 'matter' | 'theme';
@@ -96,8 +96,8 @@ function blockFixes(doc: DocumentNode, on: Set<FixKind>, counts: Record<FixKind,
     const text = plain(block);
     if (block.type === 'paragraph' && on.has('scenes') && SCENE_LINE.test(text) && text) { counts.scenes++; out.push({ type: 'horizontalRule' }); continue; }
     if (block.type === 'paragraph' && on.has('blank') && !text && !(block.content || []).some(c => c.type === 'image' || c.type === 'footnote')) { counts.blank++; continue; }
-    if (['paragraph', 'heading', 'listItem', 'blockquote', 'callout', 'table', 'bulletList', 'orderedList'].includes(block.type || '')) {
-      if (block.type === 'paragraph' || block.type === 'heading') fixText(block, on, counts);
+    if (['paragraph', 'heading', 'listItem', 'blockquote', 'callout', 'verse', 'letter', 'message', 'table', 'bulletList', 'orderedList'].includes(block.type || '')) {
+      if (block.type === 'paragraph' || block.type === 'heading' || block.type === 'message') fixText(block, on, counts);
       else (block.content || []).forEach(function walk(c: DocumentNode) { if (c.type === 'paragraph' || c.type === 'heading') fixText(c, on, counts); else (c.content || []).forEach(walk); });
     }
     out.push(block);
@@ -217,7 +217,7 @@ export function autofix(original: StudioProject, enabled: Iterable<FixKind> = AL
   if (on.has('titles')) sections = sections.map(s => tidyTitle(s, counts));
   if (on.has('matter')) sections = placeMatter(sections, counts);
   // drop sections that ended up completely empty (but keep at least one chapter)
-  const kept = sections.filter(s => s.kind === 'part' || plain(s.document) || (s.document.content || []).some(b => b.type === 'image'));
+  const kept = sections.filter(s => s.kind === 'part' || pageRole(s) === 'halftitle' || plain(s.document) || (s.document.content || []).some(b => b.type === 'image'));
   p.sections = kept.some(s => s.kind === 'chapter') ? kept : sections;
   let theme: string | undefined;
   if (on.has('theme') && original.design.theme === 'literary') {
@@ -231,6 +231,9 @@ export function autofix(original: StudioProject, enabled: Iterable<FixKind> = AL
 export function bookGenre(project: StudioProject): string | undefined {
   const sample = project.sections.map(s => documentText(s.document)).join(' ').slice(0, 200000);
   const total = Math.max(1, words(sample));
-  const [best, second] = GENRES.map(([id, re]) => [id, (sample.match(re) || []).length / total * 1000] as const).sort((a, b) => b[1] - a[1]);
+  // A memoir is told by "I". Mothers and grandmothers turn up in plenty of novels, so only count those words when the narrator says I.
+  const narration = sample.replace(/[“"][^”"]*[”"]/g, ' ');
+  const firstPerson = (narration.match(/\b(I|my|me)\b/g) || []).length / Math.max(1, words(narration)) * 1000 >= 20;
+  const [best, second] = GENRES.filter(([id]) => id !== 'memoir' || firstPerson).map(([id, re]) => [id, (sample.match(re) || []).length / total * 1000] as const).sort((a, b) => b[1] - a[1]);
   return best[1] >= 2 && best[1] >= second[1] * 1.5 ? best[0] : undefined;
 }

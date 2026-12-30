@@ -12,7 +12,7 @@ test('print engine validates custom layout controls and all trim sizes',()=>{
  for(const trim of TRIM_IDS)assert.ok(trimInches(trim).every(n=>n>0));
  Object.assign(b.design,{outside:.85,opening:1.2,tracking:2,indent:.65,minLines:4,hyphenate:true});
  const html=printHtml(readProject(b));
- for(const rule of ['margin-left:0.85in','padding-top:1.2in','letter-spacing:0.02em','text-indent:0.65em','widows:4','hyphens:auto'])assert.ok(html.includes(rule),rule);
+ for(const rule of ['margin-left:0.85in','padding-top:1.2in','letter-spacing:0.02em','text-indent:0.65em','widows:4','"minLines":4','"hyphenate":true'])assert.ok(html.includes(rule),rule);
  for(const invalid of [{tracking:6},{opening:'0;}'},{outside:-1},{indent:NaN},{minLines:2.5},{hyphenate:'false'}])assert.throws(()=>readProject({...b,design:{...b.design,...invalid}}));
 });
 test('structured exports escape text and reject unsafe XML declarations',()=>{

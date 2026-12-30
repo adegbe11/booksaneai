@@ -8,7 +8,7 @@ import { TRIMS } from '@/lib/studio/themes';
 export function trimLabel(project: StudioProject) { return TRIMS[project.design.trim].label; }
 
 /** The measured book: every page laid out by the same engine that makes the PDF. */
-export function MeasuredPages({ project, sectionId, hidden = false, onPages, onLayout }: { project: StudioProject; sectionId: string; hidden?: boolean; onPages?: (pages: number | null, error: boolean) => void; onLayout?: (doc: Document) => void }) {
+export function MeasuredPages({ project, sectionId, hidden = false, title = 'Measured book preview', onPages, onLayout, delay = 650 }: { delay?: number; project: StudioProject; sectionId: string; hidden?: boolean; title?: string; onPages?: (pages: number | null, error: boolean) => void; onLayout?: (doc: Document) => void }) {
   const [html, setHtml] = useState('');
   const [generation,refreshFrame] = useState(0);
   const [pages, setPages] = useState<number | null>(null);
@@ -23,8 +23,9 @@ export function MeasuredPages({ project, sectionId, hidden = false, onPages, onL
     const page = frame.current?.contentDocument?.querySelector(`.pagedjs_pages #section-${index}`)?.closest('.pagedjs_page');
     const preview = frame.current?.contentWindow;
     if (page && preview) preview.scrollTo(0, page.getBoundingClientRect().top + preview.scrollY - 24);
-  }, [pages, hidden, sectionId, project.sections]);
-  useEffect(() => { setPages(null); report.current?.(null, false); const timer = setTimeout(() => { setHtml(printHtml(project)); refreshFrame(n=>n+1); }, 650); return () => clearTimeout(timer); }, [project]);
+  }, [pages, hidden, title, sectionId, project.sections]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { setPages(null); report.current?.(null, false); const timer = setTimeout(() => { setHtml(printHtml(project)); refreshFrame(n=>n+1); }, delay); return () => clearTimeout(timer); }, [project]);
   useEffect(() => {
     const listen = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
@@ -34,7 +35,7 @@ export function MeasuredPages({ project, sectionId, hidden = false, onPages, onL
     window.addEventListener('message', listen);
     return () => window.removeEventListener('message', listen);
   }, []);
-  return <iframe key={generation} ref={frame} title="Measured book preview" className={hidden ? 'measure-frame' : 'print-preview-frame'} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined} sandbox="allow-scripts allow-same-origin" srcDoc={html}/>;
+  return <iframe key={generation} ref={frame} title={title} className={hidden ? 'measure-frame' : 'print-preview-frame'} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined} sandbox="allow-scripts allow-same-origin" srcDoc={html}/>;
 }
 
 export type Device = 'kindle' | 'iphone' | 'ipad';
@@ -46,5 +47,5 @@ export const DEVICES: Record<Device, { label: string; w: number; h: number; radi
 
 export function EbookPreview({ project, device = 'iphone', reader = 'white', size = 17 }: { project: StudioProject; device?: Device; reader?: ReaderTheme; size?: number }) {
   const d = DEVICES[device];
-  return <div className="ebook-preview-scroll"><div className={`ebook-device device-${device}`} style={{ width: d.w + d.bezel * 2, height: d.h + d.bezel * 2, padding: d.bezel, borderRadius: d.radius }}><iframe title="eBook preview" className="ebook-frame" style={{ borderRadius: Math.max(4, d.radius - d.bezel) }} sandbox="" srcDoc={ebookHtml(project, reader, device === 'kindle' ? size - 1 : size)}/></div></div>;
+  return <div className="ebook-preview-scroll"><div className={`ebook-device device-${device}`} style={{ width: d.w + d.bezel * 2, height: d.h + d.bezel * 2, padding: d.bezel, borderRadius: d.radius }}><iframe title="eBook preview" className="ebook-frame" style={{ borderRadius: Math.max(4, d.radius - d.bezel) }} sandbox="allow-same-origin" srcDoc={ebookHtml(project, reader, device === 'kindle' ? size - 1 : size)}/></div></div>;
 }

@@ -1,7 +1,7 @@
 // Print proof check: the checks Amazon KDP and IngramSpark run when you upload a paperback,
 // run here first on the real laid-out pages and the cover, so the files are not rejected.
 import { documentText, type StudioProject } from './model';
-import { BLEED, isbnDigits, PRINTERS, wrapGeometry, type Printer } from './cover';
+import { BLEED, SAFE, isbnDigits, PRINTERS, wrapGeometry, type Printer } from './cover';
 import { TRIMS, trimInches, type TrimId } from './themes';
 
 export type Level = 'pass' | 'warn' | 'fail';
@@ -13,6 +13,11 @@ export interface LayoutFacts {
   pages: number;
   blank: number[];
   overflow: number[];
+  /** Fonts the design asks for that did not load. */
+  missingFonts?: string[];
+  /** Left pages of facing pairs whose last lines sit at different heights, and pages that start or end with a lone line. */
+  uneven?: number[];
+  loneLines?: number[];
   images: { page: number; width: number; height: number; shownWidth: number; colour: boolean }[];
 }
 
@@ -98,7 +103,7 @@ export function proofCheck(project: StudioProject, facts: LayoutFacts, printer: 
   add(gutter + 1e-9 >= need
     ? { area: 'interior', level: 'pass', title: 'Inside margin is wide enough', detail: `${gutter} in · ${name} needs ${need} in at ${pages} pages.` }
     : { area: 'interior', level: 'fail', title: 'Inside margin is too narrow', detail: `${name} needs ${need} in at ${pages} pages; yours is ${gutter} in.`, fix: 'gutter' });
-  add(0.65 >= r.outside ? { area: 'interior', level: 'pass', title: 'Outside margins are clear' } : { area: 'interior', level: 'warn', title: 'Outside margins are tight', detail: `${name} asks for ${r.outside} in.` });
+  add((project.design.outside ?? 0.65) >= r.outside ? { area: 'interior', level: 'pass', title: 'Outside margins are clear' } : { area: 'interior', level: 'warn', title: 'Outside margins are tight', detail: `${name} asks for ${r.outside} in.` });
 
   add(facts.overflow.length
     ? { area: 'interior', level: 'fail', title: 'Something runs into the margin', detail: 'Usually a long link, a wide table or an image.', pages: facts.overflow }
@@ -129,14 +134,24 @@ export function proofCheck(project: StudioProject, facts: LayoutFacts, printer: 
   if (!project.author.trim()) add({ area: 'interior', level: 'fail', title: 'Add an author name', fix: 'author' });
   const titleLen = (project.title + project.subtitle).length;
   if (titleLen > 200) add({ area: 'interior', level: 'fail', title: 'Title and subtitle are too long', detail: `Stores allow 200 characters; yours is ${titleLen}.` });
-  add({ area: 'interior', level: 'pass', title: 'Fonts are built into the PDF' });
+  if (facts.missingFonts?.length) add({ area: 'interior', level: 'fail', title: 'A font did not load', detail: `${facts.missingFonts.join(', ')}. Reload the page before exporting.` });
+  else add({ area: 'interior', level: 'pass', title: 'Fonts are built into the PDF' });
+  if (facts.uneven) add(facts.uneven.length ? { area: 'interior', level: 'warn', title: 'Some facing pages end at different heights', detail: 'Printers accept this. A small text edit nearby usually levels them.', pages: facts.uneven } : { area: 'interior', level: 'pass', title: 'Facing pages end level' });
+  if (facts.loneLines) add(facts.loneLines.length ? { area: 'interior', level: 'warn', title: 'A lone line starts or ends a page', detail: 'Printers accept this. A small text edit nearby usually fixes it.', pages: facts.loneLines } : { area: 'interior', level: 'pass', title: 'No lone lines at page edges' });
 
   // ── Cover ──
   const g = wrapGeometry(trim, facts.pages, paper, printer);
   if (cover.mode === 'none') add({ area: 'cover', level: 'fail', title: 'No cover yet', detail: 'Make one or upload yours in Cover.', fix: 'cover' });
   else {
-    add({ area: 'cover', level: 'pass', title: `Cover is ${g.width.toFixed(3)} × ${g.height.toFixed(3)} in`, detail: `Spine ${g.spine.toFixed(3)} in for ${g.pages} pages on ${paper} paper, ${BLEED} in bleed.` });
-    add(g.spineText ? { area: 'cover', level: 'pass', title: 'Spine text fits' } : { area: 'cover', level: 'pass', title: 'Spine left blank', detail: `${name} allows spine text from ${PRINTERS[printer].spineText} pages.` });
+    if (pages < r.minPages || pages > max || g.pages !== pages) {
+      add({ area: 'cover', level: 'warn', title: 'Cover preview only',
+        detail: g.pages !== pages
+          ? 'The preview uses ' + g.pages + ' pages. Your interior has ' + pages + '. Check the spine again after adjusting the length.'
+          : 'Adjust the page count for ' + name + ' before using these dimensions.' });
+    } else {
+      add({ area: 'cover', level: 'pass', title: `Cover is ${g.width.toFixed(3)} × ${g.height.toFixed(3)} in`, detail: `Spine ${g.spine.toFixed(3)} in for ${g.pages} pages on ${paper} paper, ${BLEED} in bleed.` });
+      add(g.spineText ? { area: 'cover', level: 'pass', title: 'Spine text fits' } : { area: 'cover', level: 'pass', title: 'Spine left blank', detail: `${name} allows spine text from ${PRINTERS[printer].spineText} pages.` });
+    }
     if (cover.mode === 'upload' && cover.width && cover.height) {
       const [w, h] = trimInches(trim);
       const needW = Math.ceil((w + BLEED) * r.dpi), needH = Math.ceil((h + BLEED * 2) * r.dpi);
@@ -144,8 +159,12 @@ export function proofCheck(project: StudioProject, facts: LayoutFacts, printer: 
         ? { area: 'cover', level: 'pass', title: `Front image is sharp at ${r.dpi} DPI` }
         : { area: 'cover', level: 'warn', title: `Front image is below ${r.dpi} DPI`, detail: `Use at least ${needW} × ${needH} px.` });
       add({ area: 'cover', level: 'warn', title: 'Check your cover shows the same title and author', detail: `${project.title} · ${project.author || 'no author'}` });
-    } else add({ area: 'cover', level: 'pass', title: 'Title and author match the book' });
-    add({ area: 'cover', level: 'pass', title: 'Text stays inside the safe area' });
+    }
+    // Booksane draws designed covers itself, from the book's own title and inside the safe area. It cannot read an uploaded picture.
+    if (cover.mode === 'design') {
+      add({ area: 'cover', level: 'pass', title: 'Title and author match the book' });
+      add({ area: 'cover', level: 'pass', title: 'Text stays inside the safe area' });
+    } else add({ area: 'cover', level: 'warn', title: 'Check the words on your cover are not near the edge', detail: `Keep them at least ${SAFE} in inside the trim.` });
   }
   const isbn = isbnDigits(project.cover?.isbn);
   if (project.cover?.isbn && !isbn) add({ area: 'cover', level: 'fail', title: 'That ISBN is not valid', fix: 'isbn' });
@@ -167,6 +186,28 @@ function isColour(img: HTMLImageElement): boolean {
     for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); sat += mx ? (mx - mn) / mx : 0; }
     return sat / (d.length / 4) > 0.12;
   } catch { return false; }
+}
+
+/** Looks at where each page of running text stops: level with its neighbour, and never on a single stranded line. */
+function pageEdges(doc: Document, pages: HTMLElement[]): { uneven: number[]; loneLines: number[] } {
+  const win = doc.defaultView;
+  const lines = (el: Element) => Math.round(el.getBoundingClientRect().height / (parseFloat(win?.getComputedStyle(el).lineHeight || '') || 1));
+  const info = pages.map(page => {
+    const content = page.querySelector('.pagedjs_page_content');
+    const section = content?.querySelector<HTMLElement>('.book-section:not(.display):not(.part)');
+    const blocks = section ? [...section.children].filter(e => e.getBoundingClientRect().height) : [];
+    const first = blocks[0], last = blocks[blocks.length - 1];
+    return { id: section ? section.id || section.dataset.id || '' : '', foot: last ? last.getBoundingClientRect().bottom - page.getBoundingClientRect().top : 0,
+      notes: !!page.querySelector('.pagedjs_footnote_area .footnote, .pagedjs_footnote_inner_content > *'),
+      lone: !!first?.matches('p.bk-cont') && lines(first) < 2 || !!last?.matches('p.bk-split:not(.bk-cont)') && lines(last) < 2 };
+  });
+  const uneven: number[] = [], loneLines: number[] = [];
+  info.forEach((a, i) => {
+    if (a.lone) loneLines.push(i + 1);
+    const b = info[i + 1];
+    if (i % 2 && a.id && b?.id === a.id && info[i + 2]?.id === a.id && !a.notes && !b.notes && Math.abs(a.foot - b.foot) > 4) uneven.push(i + 1);
+  });
+  return { uneven, loneLines };
 }
 
 /** Inspects the Paged.js output: blank pages, content past the page edges, and every image's printed size. */
@@ -197,6 +238,7 @@ export function inspectLayout(doc: Document): LayoutFacts {
       if (shown > 0 && img.naturalWidth) images.push({ page: n, width: img.naturalWidth, height: img.naturalHeight, shownWidth: shown, colour: isColour(img) });
     });
   });
-  return { pages: pages.length, blank, overflow, images };
+  const missingFonts = [...new Set([...(doc.fonts || [])].filter(f => f.status === 'error').map(f => f.family.replace(/["']|^bk-/g, '').replace(/^bk-/, '')))];
+  return { pages: pages.length, blank, overflow, images, missingFonts, ...pageEdges(doc, pages) };
 }
 

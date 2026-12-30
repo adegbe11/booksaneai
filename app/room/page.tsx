@@ -1,6 +1,13 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {ManuscriptEditor} from '@/components/studio/Studio';
+import {ManuscriptEditor} from '@/components/studio/ManuscriptEditor';
+import Comments from '@/components/studio/Comments';
+import ToolHeader from '@/components/site/ToolHeader';
+import type {BookComment} from '@/lib/studio/comments';
+import '@/components/studio/studio.css';
+import '@/components/studio/skin.css';
+import '@/components/studio/atelier.css';
+import '@/components/studio/touch.css';
 import {listProjects,saveProject} from '@/lib/studio/store';
 import {connect,mergeSections,secret} from '@/lib/studio/room';
 import type {StudioProject,StudioSection} from '@/lib/studio/model';
@@ -74,30 +81,31 @@ export default function Room(){
   const guard=(e:BeforeUnloadEvent)=>{if(current.current!==session.current?.base){e.preventDefault();e.returnValue=''}};
   window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);
  },[]);
- function edit(patch:Partial<StudioSection>){
+ function edit(patch:Partial<StudioSection>){change({sections:current.current!.sections.map((s,i)=>i===index?{...s,...patch}:s)})}
+ function change(patch:{sections?:StudioSection[];comments?:BookComment[]}){
   const p=current.current!;
-  const next={...p,revision:p.revision+1,updatedAt:Date.now(),sections:p.sections.map((s,i)=>i===index?{...s,...patch}:s)};
+  const next={...p,...patch,revision:p.revision+1,updatedAt:Date.now()};
   current.current=next;show(next);if(!conflict)say('Saving…');
  }
  async function keep(){
   try{await saveProject({...current.current!,id:crypto.randomUUID(),updatedAt:Date.now()},true);tell('Saved a separate copy in your library.')}
   catch{tell('Could not save. Check browser storage.')}
  }
- return <main className="booksane-studio sharedBook">
- <nav><a href="/">Booksane</a><a href="/press">My books →</a></nav>
- {!book?<section><small>SHARED WORKSPACE</small><h1>Write together.</h1>
- <p>Create an encrypted cloud copy of a saved book. Open the link on another device or send it privately to a coauthor.</p>
+ return <main className="booksane-studio premium toolPage sharedBook"><ToolHeader/><div className="toolBody">
+ {!book?<section className="toolCard"><h1>Write together</h1>
+ <p>Create an encrypted cloud copy of a saved book. Send the link to a coauthor or editor, or open it on another device. You can both edit and leave comments.</p>
  <p>Anyone with the link can read and edit the whole book. Keep the link safe. Rooms expire after 30 days without edits. Your original stays on this device.</p>
- {books.length?<><select aria-label="Saved book" value={id} onChange={e=>choose(e.target.value)}>{books.map(b=><option key={b.id} value={b.id}>{b.title} · {new Date(b.updatedAt).toLocaleString()}</option>)}</select>
- <button disabled={busy||!books.some(b=>b.id===id)} onClick={create}>Create free room</button></>:<a href="/editor">Open your library →</a>}
+ {books.length?<><select aria-label="Saved book" value={id} onChange={e=>choose(e.target.value)}>{books.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select>
+ <button className="toolButton" disabled={busy||!books.some(b=>b.id===id)} onClick={create}>Create free room</button></>:<a className="toolButton" href="/editor">Open your library</a>}
  <p role="status">{status}</p></section>:<>
- <header><h1>{book.title}</h1>
- <button onClick={()=>navigator.clipboard.writeText(location.href).then(()=>tell('Edit link copied. Only share it with trusted people.'),()=>tell('Copy the full address from your browser.'))}>Copy edit link</button>
- <button onClick={keep}>Save a local copy</button></header>
- <p>{message}</p><p role="status">{status}</p>
+ <div className="roomHead"><h1>{book.title}</h1>
+ <button className="toolButton" onClick={()=>navigator.clipboard.writeText(location.href).then(()=>tell('Edit link copied. Only share it with trusted people.'),()=>tell('Copy the full address from your browser.'))}>Copy edit link</button>
+ <button className="toolQuiet" onClick={keep}>Save a local copy</button></div>
+ <p role="status">{[status,message].filter(Boolean).join(' · ')}</p>
  <p>Work in separate sections. Anyone with the link can edit. Save a local copy before 30 days of inactivity.</p>
- <select aria-label="Section" value={index} onChange={e=>select(Number(e.target.value))}>{book.sections.map((s,i)=><option key={s.id} value={i}>{s.title}</option>)}</select>
- {book.sections[index]&&<ManuscriptEditor key={index+'-'+epoch} section={book.sections[index]} onTitle={title=>edit({title})} onDocument={document=>edit({document})}/>}
+ <div className="roomDesk"><div className="roomPage"><select aria-label="Section" value={index} onChange={e=>select(Number(e.target.value))}>{book.sections.map((s,i)=><option key={s.id} value={i}>{s.title}</option>)}</select>
+ {book.sections[index]&&<ManuscriptEditor key={index+'-'+epoch} section={book.sections[index]} onTitle={title=>edit({title})} onDocument={document=>edit({document})}/>}</div>
+ <aside className="toolCard"><h2>Comments</h2><Comments comments={book.comments} sections={book.sections} sectionId={book.sections[index]?.id||''} select={to=>select(Math.max(0,book.sections.findIndex(s=>s.id===to)))} change={comments=>change({comments})}/></aside></div>
  </>}
- </main>
+ </div></main>
 }

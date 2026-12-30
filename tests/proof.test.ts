@@ -61,3 +61,13 @@ test('KDP page limits drop for the largest sizes', () => {
   p.design.trim = '8.5x11';
   assert.ok(fails(proofCheck(p, { ...clean, pages: 600 }, 'kdp', { mode: 'design' })).some(t => /too long/.test(t)));
 });
+
+test('a placeholder spine cannot pass as a measured print cover', () => {
+  const project = newProject(true);
+  for (const pages of [8, 24, 25, 1400]) {
+    const checks = proofCheck(project, { ...clean, pages }, 'kdp', { mode: 'design' });
+    const provisional = pages === 8 || pages === 1400;
+    assert.equal(checks.some(item => item.level === 'warn' && item.title === 'Cover preview only'), provisional);
+    assert.equal(checks.some(item => item.level === 'pass' && item.title.startsWith('Cover is ')), !provisional);
+  }
+});

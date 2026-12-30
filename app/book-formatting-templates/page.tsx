@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SiteFooter from '@/components/site/SiteFooter';
 import '../book-formatting-guide/guide.css';
 export const metadata = {
  title: 'Free book formatting templates | BookSane',
@@ -7,7 +8,7 @@ export const metadata = {
  openGraph: {title:'Free book formatting templates',description:'Compare chapter layouts for novels, memoirs and nonfiction. Try your own text in two styles and customize the type, spacing and chapter headings.',url:'/book-formatting-templates',images:['/site/design.webp']}
 };
 export default function Page(){
- return <main className="bookGuide">
+ return <><main className="bookGuide">
  <Link href="/">BookSane</Link>
  <h1>Free book formatting templates</h1>
  <p>Compare chapter layouts for novels, memoirs and nonfiction. Try your own text in two styles and customize the type, spacing and chapter headings.</p>
@@ -21,5 +22,5 @@ export default function Page(){
 <p><strong>Nonfiction.</strong> Compare Modern with Business using a chapter that includes subheadings. Look for a clear difference between the section titles and the body text.</p>
 <h2>Make the layout your own</h2><p>After you choose a template, adjust the font, line spacing and first letter in Design. Review a paperback spread and an ebook screen before exporting.</p>
  <Link href="/book-formatting-guide">Read the complete book formatting guide →</Link>
- </main>
+ </main><SiteFooter/></>
 }

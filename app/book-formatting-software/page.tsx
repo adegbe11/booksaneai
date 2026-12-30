@@ -1,18 +1,19 @@
 import Link from 'next/link';
+import SiteFooter from '@/components/site/SiteFooter';
 import '../book-formatting-guide/guide.css';
 export const metadata = {
  title: 'A free alternative to Atticus and Vellum | BookSane',
  description: 'Compare BookSane, Atticus and Vellum for book formatting. Check prices, computer requirements and export options before choosing a tool.',
  alternates: {canonical:'/book-formatting-software'},
- openGraph: {title:'A free alternative to Atticus and Vellum',description:'Compare BookSane, Atticus and Vellum for book formatting. Check prices, computer requirements and export options before choosing a tool.',url:'/book-formatting-software',images:['/site/write.webp']}
+ openGraph: {title:'A free alternative to Atticus and Vellum',description:'Compare BookSane, Atticus and Vellum for book formatting. Check prices, computer requirements and export options before choosing a tool.',url:'/book-formatting-software',images:['/site/home/editor.webp']}
 };
 export default function Page(){
- return <main className="bookGuide">
+ return <><main className="bookGuide">
  <Link href="/">BookSane</Link>
  <h1>A free alternative to Atticus and Vellum</h1>
  <p>Compare BookSane, Atticus and Vellum for book formatting. Check prices, computer requirements and export options before choosing a tool.</p>
  <Link className="guideStart" href="/compare">Try BookSane for free →</Link>
- <img src="/site/write.webp" width="2000" height="1250" alt="BookSane write view"/>
+ <img src="/site/home/editor.webp" width="1800" height="1125" alt="BookSane write view"/>
  <h2>What do you need to publish?</h2>
 <p>If your goal is to take a Word manuscript to a paperback PDF and an EPUB, you can try that workflow in BookSane without a subscription or an account.</p>
 <h2>Compare the cost of print and ebook editions</h2>
@@ -22,5 +23,5 @@ export default function Page(){
 <h2>Try one chapter before moving your book</h2>
 <p>Keep your original project. Use a Word copy to compare chapter headings, italics and scene breaks. Check an exported file in your preferred reader before committing to a new workflow.</p>
  <Link href="/book-formatting-guide">Read the complete book formatting guide →</Link>
- </main>
+ </main><SiteFooter/></>
 }

@@ -52,8 +52,8 @@ html {
 
 body {
   font-family: var(--font-body);
-  background: var(--void);
-  color: var(--text-primary);
+  background: #f8f9f8;
+  color: #142d28;
   line-height: 1.6;
   overflow-x: hidden;
 }

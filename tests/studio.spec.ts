@@ -50,7 +50,7 @@ test('author workflow: edit, save, reopen, checkpoint, publish, and restore', as
   await page.getByRole('button', { name: 'Download editable project' }).click();
   const backup = await backupDownload; await backup.saveAs('artifacts/test-book.booksane');
   const pdfDownload = page.waitForEvent('download', { timeout: 90000 });
-  await page.getByRole('button', { name: /^Print interior · PDF Measured/ }).click();
+  await page.getByRole('button', { name: /^Print interior · PDF For paperbacks/ }).click();
   const pdf = await pdfDownload; await pdf.saveAs('artifacts/test-book.pdf');
   const document = await PDFDocument.load(await fs.readFile('artifacts/test-book.pdf'));
   expect(document.getPageCount()).toBeGreaterThan(3);
@@ -127,7 +127,7 @@ test('a messy manuscript is cleaned on import and each fix can be undone', async
   await expect(quotes).toHaveAttribute('aria-checked', 'false');
   await quotes.click();
   await dialog.getByRole('button', { name: 'See my book' }).click();
-  await expect(page.getByText('The Departure', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('.section-item', { hasText: 'The Departure' })).toBeVisible();
   await expect(page.getByLabel('Chapter content')).toContainText('She said “it’s late” and left—quickly…');
 });
 
@@ -152,6 +152,8 @@ test('long manuscript composes across pages and responds to trim changes', async
   await page.getByRole('button', { name: 'Design', exact: true }).click();
   await expect(page.getByText(/measured pages/)).toBeVisible({ timeout: 90000 });
   const frame = page.frameLocator('iframe[title="Measured book preview"]');
+  await page.getByRole('tab', { name: 'Print' }).click();
+  await expect(frame.locator('.pagedjs_page')).not.toHaveCount(0);
   const largeTrimPages = await frame.locator('.pagedjs_page').count();
   expect(largeTrimPages).toBeGreaterThan(30);
   await page.getByLabel('Trim size').selectOption('5x8');
@@ -162,8 +164,7 @@ test('long manuscript composes across pages and responds to trim changes', async
 
 test('first-book onboarding explains choices, creates a named book, and provides optional help', async ({ page }) => {
   await page.goto('/editor');
-  await expect(page.getByRole('heading', { name: 'Let’s make your first book.' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'The publishing workflow' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible();
   await page.screenshot({ path: 'artifacts/onboarding-start.png', fullPage: true });
   await page.getByRole('button', { name: 'Create a book', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Every book starts somewhere.' })).toBeVisible();
@@ -214,7 +215,8 @@ test('new tools: parts, find and replace, publishing details, device preview and
   await page.goto('/editor');
   await page.getByRole('button', { name: /Open sample book/ }).click();
   await expect(page.getByLabel('Chapter content')).toBeVisible();
-  await page.getByRole('button', { name: 'Add part' }).click();
+  await page.getByRole('button', { name: 'Add part or special chapter' }).click();
+  await page.getByRole('menuitem', { name: /^Part/ }).click();
   await expect(page.locator('.section-item.is-part')).toHaveCount(1);
   await page.getByRole('button', { name: 'Find and replace' }).click();
   await page.getByLabel('Find text').fill('kettle');
@@ -224,8 +226,10 @@ test('new tools: parts, find and replace, publishing details, device preview and
   await expect(page.getByText('Replaced 1 match.')).toBeVisible();
   await page.getByText('Series and other books').click();
   await page.getByLabel('Also by').fill('The Quiet Year\nSmall Rooms');
-  await expect(page.getByRole('button', { name: 'Callout box' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Footnote' })).toBeVisible();
+  await page.getByRole('button', { name: 'Insert', exact: true }).click();
+  await expect(page.getByRole('menuitem', { name: /^Callout box/ })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: /^Footnote/ })).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Design', exact: true }).click();
   await page.getByRole('tab', { name: 'eBook' }).click();
   await page.getByRole('button', { name: 'Kindle' }).click();
@@ -256,13 +260,13 @@ test('cover studio: designed front, full wrap with barcode, 3D, and downloads', 
   await page.getByLabel('ISBN').fill('978-0-306-40615-7');
   await expect(page.getByText('Barcode added')).toBeVisible();
   await page.getByRole('tab', { name: 'Full cover' }).click();
-  await expect(page.getByText(/pages · spine/)).toBeVisible({ timeout: 90000 });
+  await expect(page.getByText(/Preview only · 24 pages shown/)).toBeVisible({ timeout: 90000 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'artifacts/cover-wrap.png' });
   const pdf = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Print cover · PDF' }).click();
+  await page.getByRole('button', { name: 'Download draft cover · PDF' }).click();
   const pdfFile = await pdf;
-  expect(pdfFile.suggestedFilename()).toMatch(/print-cover-kdp\.pdf$/);
+  expect(pdfFile.suggestedFilename()).toMatch(/draft-cover-kdp\.pdf$/);
   const coverPdf = await PDFDocument.load(readFileSync(await pdfFile.path()));
   const size = coverPdf.getPage(0).getSize();
   expect(size.height).toBeCloseTo(9.25 * 72, 1);
@@ -276,7 +280,7 @@ test('cover studio: designed front, full wrap with barcode, 3D, and downloads', 
   // the cover reaches the library shelf
   await page.waitForTimeout(1200);
   await page.getByRole('button', { name: 'Back to library' }).click();
-  await expect(page.locator('.lib-cover.has-art img').first()).toBeVisible();
+  await expect(page.locator('.folio-cover.has-art img').first()).toBeVisible();
   await page.screenshot({ path: 'artifacts/cover-library.png' });
 });
 
@@ -296,7 +300,7 @@ test('print proof check reads the real pages and sends you to the fix', async ({
   await page.goto('/editor');
   await page.getByRole('button', { name: /Open sample book/ }).click();
   await page.getByRole('button', { name: /Export book/ }).click();
-  await page.getByRole('button', { name: 'Print proof check' }).click();
+  await page.getByRole('button', { name: 'Check print layout' }).click();
   const dialog = page.getByRole('dialog', { name: 'Print proof check' });
   await expect(dialog.getByRole('heading', { name: /to fix for Amazon KDP/ })).toBeVisible({ timeout: 90000 });
   await expect(dialog.getByText('No cover yet')).toBeVisible();

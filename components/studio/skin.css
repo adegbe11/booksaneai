@@ -280,6 +280,7 @@
 .booksane-studio .keyword-problem{display:flex;align-items:center;gap:5px;margin:4px 0 0 30px;font-size:12px;font-weight:600;color:#8a3418}
 .booksane-studio .keyword-ideas{display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1.5px dashed var(--line)}
 .booksane-studio .keyword-ideas>div{display:flex;flex-wrap:wrap;gap:6px}
+.booksane-studio .keyword-box small{font-size:12px}
 .booksane-studio .idea-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;border:1.5px solid var(--ink);background:var(--mint);color:var(--ink);font:600 12.5px SiteSans,sans-serif;cursor:pointer}
 .booksane-studio .idea-chip:hover:not(:disabled){background:#fff}
 .booksane-studio .idea-chip:disabled{opacity:.45;cursor:default}

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SiteFooter from '@/components/site/SiteFooter';
 import '../book-formatting-guide/guide.css';
 export const metadata = {
  title: 'Convert Word to EPUB for free | BookSane',
@@ -7,7 +8,7 @@ export const metadata = {
  openGraph: {title:'Convert Word to EPUB for free',description:'Turn a DOCX manuscript into an EPUB ebook. Check chapter breaks, compare styles and preview the result before downloading.',url:'/word-to-epub',images:['/site/ebook.webp']}
 };
 export default function Page(){
- return <main className="bookGuide">
+ return <><main className="bookGuide">
  <Link href="/">BookSane</Link>
  <h1>Convert Word to EPUB for free</h1>
  <p>Turn a DOCX manuscript into an EPUB ebook. Check chapter breaks, compare styles and preview the result before downloading.</p>
@@ -21,5 +22,5 @@ export default function Page(){
 <p>Switch to Ebook and increase the reading size. Check the first paragraph, a scene break and the longest title. A short line that always breaks at the same word may have a manual return. Fix it in the manuscript so readers can choose their own text size.</p>
 <p>Select Export book and download the EPUB. Open the file in a reading app and follow a link from the contents page to the last chapter.</p>
  <Link href="/book-formatting-guide">Read the complete book formatting guide →</Link>
- </main>
+ </main><SiteFooter/></>
 }

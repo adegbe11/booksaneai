@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { BookMarked, FileText, GripVertical, Plus, ShieldCheck, Target, Upload } from 'lucide-react';
+import { PAGE_TYPES, type PageType } from '@/lib/studio/pagetypes';
+import Menu from './Menu';
 import { documentText, projectWords, words, type StudioProject, type StudioSection } from '@/lib/studio/model';
 
 type Group = 'frontmatter' | 'body' | 'backmatter';
@@ -9,8 +11,8 @@ const groupOf = (s: StudioSection): Group => s.kind === 'frontmatter' ? 'frontma
 
 export function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 
-export default function Navigator({ project, selectedId, select, add, reorder, findings, openChecks, importReport }: {
-  project: StudioProject; selectedId: string; select: (id: string) => void; add: (kind: StudioSection['kind']) => void;
+export default function Navigator({ project, selectedId, select, add, addPage, reorder, findings, openChecks, importReport }: {
+  project: StudioProject; selectedId: string; select: (id: string) => void; add: (kind: StudioSection['kind']) => void; addPage: (type: PageType) => void;
   reorder: (sections: StudioSection[]) => void; findings: number; openChecks: () => void; importReport?: () => void;
 }) {
   const [dragId, setDragId] = useState('');
@@ -31,15 +33,16 @@ export default function Navigator({ project, selectedId, select, add, reorder, f
     reorder(next);
   }
 
-  const groups: [Group, string, [StudioSection['kind'], string][]][] = [
-    ['frontmatter', 'Front matter', [['frontmatter', 'Add front matter']]],
-    ['body', 'Chapters', [['part', 'Add part'], ['chapter', 'Add chapter']]],
-    ['backmatter', 'Back matter', [['backmatter', 'Add back matter']]],
-  ];
+  const groups: [Group, string, string][] = [['frontmatter', 'Front matter', 'Add front matter'], ['body', 'Chapters', 'Add part or special chapter'], ['backmatter', 'Back matter', 'Add back matter']];
+  const pages = (group: Group) => PAGE_TYPES[group].map(t => ({ label: t.title, hint: t.hint, run: () => addPage(t) }));
   return <aside className="book-navigator">
     <div className="navigator-heading"><span className="eyebrow">MANUSCRIPT</span><span>{project.sections.length}</span></div>
-    {groups.map(([group, label, adds]) => <div className="section-group" key={group}>
-      <div className="group-label">{label}<span className="group-adds">{adds.map(([kind, name]) => <button key={kind} aria-label={name} title={name} onClick={() => add(kind)}>{kind === 'part' ? <BookMarked size={13}/> : <Plus size={14}/>}</button>)}</span></div>
+    <div className="phone-nav">
+      <select aria-label="Go to section" value={selectedId} onChange={e => select(e.target.value)}>{groups.map(([group, label]) => <optgroup key={group} label={label}>{project.sections.filter(s => groupOf(s) === group).map(s => <option key={s.id} value={s.id}>{s.title}</option>)}</optgroup>)}</select>
+      <Menu label="Add a page" className="phone-add" trigger={<Plus size={20}/>} items={[{ label: 'Chapter', hint: 'The next numbered chapter', run: () => add('chapter') }, ...pages('body'), ...pages('frontmatter'), ...pages('backmatter')]}/>
+    </div>
+    {groups.map(([group, label, name]) => <div className="section-group" key={group}>
+      <div className="group-label">{label}<span className="group-adds"><Menu label={name} trigger={group === 'body' ? <BookMarked size={15}/> : <Plus size={16}/>} items={pages(group)}/>{group === 'body' && <button aria-label="Add chapter" title="Add chapter" onClick={() => add('chapter')}><Plus size={16}/></button>}</span></div>
       {project.sections.filter(s => groupOf(s) === group).map(s => <button
         key={s.id}
         draggable

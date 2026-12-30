@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SiteFooter from '@/components/site/SiteFooter';
 import './guide.css';
 
 export const metadata = {
@@ -8,7 +9,7 @@ export const metadata = {
 };
 
 export default function Guide(){
- return <main className="bookGuide">
+ return <><main className="bookGuide">
   <Link href="/">BookSane</Link>
   <h1>How to format a Word document for print and ebook</h1>
   <p>Start with one manuscript and make two files. A PDF keeps each printed page in place. An EPUB lets readers change the text size without losing their place in a sentence.</p>
@@ -27,5 +28,5 @@ export default function Guide(){
   <p>Your library is stored in this browser. Download an editable backup before changing devices. For a series, use <Link href="/press">batch export</Link> to save several books together. You can also <Link href="/production">review your manuscript for accessibility issues</Link>.</p>
   <h2>More formatting help</h2><ul><li><Link href="/word-to-epub">Word to EPUB</Link></li><li><Link href="/kdp-paperback-formatting">KDP paperbacks</Link></li><li><Link href="/book-formatting-templates">Book templates</Link></li><li><Link href="/book-formatting-software">Software comparison</Link></li></ul>
   <Link className="guideStart" href="/compare">Format my book for free →</Link>
- </main>
+ </main><SiteFooter/></>
 }

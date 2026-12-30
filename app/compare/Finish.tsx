@@ -26,7 +26,8 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
  const findings=useMemo(()=>analyzeBook(p).notes,[p]);
  const [local,setLocal]=useState(true);
  const [pdfx,enableX]=useState(false);
- useEffect(()=>{fetch('/api/publish/pdf',{cache:'no-store'}).then(res=>res.json()).then(data=>{setLocal(!!data.localPrint);enableX(data.pdfx===true)}).catch(()=>enableX(false))},[]);
+ const printsHere=useRef<Promise<boolean>>(Promise.resolve(true));
+ useEffect(()=>{printsHere.current=fetch('/api/publish/pdf',{cache:'no-store'}).then(res=>res.json()).then(data=>{setLocal(!!data.localPrint);enableX(data.pdfx===true);return !!data.localPrint}).catch(()=>{enableX(false);return true})},[]);
  const [printer,selectPrinter]=useState<Printer>(initial.cover?.printer||'kdp');
  const [proof,record]=useState<{project:StudioProject;facts:LayoutFacts}|null>(null);
  const [baseline,pin]=useState<{design:StudioProject['design'];pages:number}|null>(null);
@@ -75,9 +76,10 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
  async function run(kind:'pdfx'|'save'|'zip'|'pdf'|'epub'|'edit'|'booksane'|'cover'|'write'|'store'){
   wait(true);say('');
   try{
-   const copy={...p,revision:++revision.current,updatedAt:Date.now()};
+   const copy={...p,revision:revision.current+1,updatedAt:Date.now()};
    if(kind!=='booksane'){
     await saveProject(copy,true);
+    revision.current=copy.revision;
     remember(p);
     window.history.replaceState(null,'','/compare?book='+encodeURIComponent(copy.id));
     if(kind==='save'){say('');return}
@@ -86,7 +88,8 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
    let blob:Blob;
    if(kind==='pdf'||kind==='pdfx'||kind==='zip'){
     const useX=kind==='pdfx'||(kind==='zip'&&printer==='ingram'&&pdfx);
-    if(local&&kind==='pdf'){say('Choose Save as PDF at actual size. Turn off browser headers and footers.');await (await import('@/lib/studio/print-local')).localPrint(copy);return}
+    const local=await printsHere.current;
+   if(local&&kind==='pdf'){say('Choose Save as PDF at actual size. Turn off browser headers and footers.');await (await import('@/lib/studio/print-local')).localPrint(copy);return}
     if(!local){
     say('Rendering print proof…');
     const res=await fetch('/api/publish/pdf'+(useX?'?format=pdfx':''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(copy)});
@@ -162,8 +165,8 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
  <h3>Manuscript checks</h3>{!findings.length?<p>✓ No manuscript issues detected.</p>:findings.map((f,i)=><p key={i}>{f.level==='error'?'Required':'Review'} · {f.message}</p>)}
  <details><summary>Import notes</summary>{p.importReport?.messages.map((m,i)=><p key={i}>{m}</p>)}{!p.importReport?.messages.length&&<p>No import warnings.</p>}</details>
  </div><div hidden={panel!==3}>
- <button className="reviewLink" onClick={()=>showPanel(2)}>{facts?(issues.length+findings.length? (issues.length+findings.length)+' items to review →':'Review checks →'):'Measuring pages…'}</button>
- <p>PDF generation sends your book to the server. Review your files before publishing.</p>
+ <button className="reviewLink" onClick={()=>showPanel(2)}>{facts?(issues.length+findings.length? (issues.length+findings.length)+(issues.length+findings.length===1?' item to review →':' items to review →'):'Review checks →'):'Measuring pages…'}</button>
+ <p>{local?'Your browser prepares the PDF on this device. Choose Save as PDF at actual size and turn off headers and footers.':'PDF generation sends your book to the server. Review the file before publishing.'}</p>
  <div className="kit" id="downloads"><strong>Publishing kit</strong><p>{local?'Save your interior separately using Print.':'Includes a print proof.'} Ebook cover, six EPUB editions, backup and report. {facts&&facts.pages>=RULES[printer].minPages?'Includes print cover proof.':'Print cover omitted below the printer minimum.'} Store editions filter your review links.</p>
  <button disabled={blocked||!facts||!pages||failed} onClick={()=>run('zip')}>Download kit (.zip) ↓</button></div>
  <button disabled={blocked||!facts||!pages||failed} onClick={()=>run('pdf')}>{local?'Print or save as PDF':issues.length?'Download proof PDF ↓':'Download print PDF ↓'}</button>

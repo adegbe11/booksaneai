@@ -73,7 +73,7 @@
 .atelier #downloads{scroll-margin:20px}
 @media(min-width:780px) and (max-width:900px){.atelier .desk{grid-template-columns:minmax(0,1fr) 292px;gap:14px}.atelier .reader{position:sticky;top:10px;align-self:start}.atelier aside{padding:18px}}
 @media(max-width:779px){.atelier .folio{flex-basis:100%}.atelier .actions{width:100%}.atelier .actions button{flex:1;justify-content:center}.atelier .bookflow .compareLink{margin:0}.atelier .bookflow{justify-content:center}.atelier .print-preview-frame{min-height:400px}}
-@media(max-width:540px){.atelier section[aria-label="Preview settings"]{grid-template-columns:100%;gap:10px}.atelier select,.atelier input{font-size:16px}}
+@media(max-width:540px){.atelier section[aria-label="Preview settings"]{grid-template-columns:minmax(0,1fr);gap:10px}.atelier section[aria-label="Preview settings"] label:first-child{grid-column:1}.atelier select,.atelier input{font-size:16px}}
 .atelier:has(.finish){padding:0 3vw 20px;background:#f8f8f5}
 .atelier .finishTop{padding:14px 0}
 .atelier .folio h1{font-size:clamp(20px,2.1vw,32px);margin:2px 0}
@@ -127,3 +127,24 @@
 @media(max-width:779px){.atelier .finish aside.shown{bottom:calc(80px + env(safe-area-inset-bottom))}.atelier .turntable{padding:18px 0}.atelier .volume{width:min(65%,29vh)}}
 @media(max-width:360px){.atelier .reader .modes button{padding-inline:4px;font-size:11px}}
 .atelier .typesetter{border-block:1px solid #163d3430;padding:16px 0;margin:20px 0}.typesetter summary{cursor:pointer;font-weight:600}.typesetter input[type=range]{accent-color:#16493b;width:100%;padding:0}
+.compareHome{background:#f8faf9;font-family:var(--font-inter),sans-serif}
+.compareHome nav{height:66px}
+.compareHome nav a:last-child{font:500 15px var(--font-inter),sans-serif}
+.compareIntro{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:32px 0}
+.compareIntro>div{min-width:0;overflow-wrap:anywhere}
+.compareIntro h1{font:500 clamp(30px,3.3vw,49px)/1.12 var(--font-inter),sans-serif;letter-spacing:-.045em;margin:0 0 12px}
+.compareIntro p{font-size:15px;line-height:1.55}
+.compareIntro .fileSlot{text-align:center;border:1px dashed #93ada3;border-radius:16px;background:#fff;padding:19px 24px;min-width:min(340px,100%)}
+.fileSlot button{margin:0 auto 9px}
+.fileSlot p{font-size:12px}
+.dropping .fileSlot{background:#dbf5e9;border-color:#135f48}
+.compareHome .fixbar,.importNotes,.compareHome [role=alert]{padding:14px 18px;background:#fff5da;border-radius:12px;margin-bottom:20px;overflow-wrap:anywhere}
+.compareHome .fixbar{background:#e8f1ed}
+.compareHome summary{cursor:pointer;font-weight:600}
+.compareHome .proofs article{border:1px solid #dfe6e2;background:#edf2ef}
+.compareHome .proofs header{flex-wrap:wrap}
+.compareHome label{min-width:0}
+.compareHome select{font-size:16px;text-overflow:ellipsis}
+@media(max-width:760px){.compareIntro{display:block;padding:24px 0}.compareIntro .fileSlot{margin-top:16px;padding:14px;min-width:0}.compareIntro p{font-size:14px}.fileSlot p{font-size:12px}.compareHome nav{height:56px}.compareHome .proofs iframe{height:116vw}}
+
+@media(max-width:850px),(pointer:coarse){.atelier :is(button,select){min-height:44px}.atelier nav a{display:inline-flex;align-items:center;min-height:44px}}

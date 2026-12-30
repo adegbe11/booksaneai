@@ -1,4 +1,5 @@
 import {readProject,type StudioProject} from './model';
+import {mergeComments} from './comments';
 export function secret(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')}
 export async function connect(token:string,endpoint='/api/room'){
  if(!/^[a-f0-9]{64}$/.test(token))throw Error('Invalid invitation.');
@@ -39,6 +40,7 @@ export function mergeSections(base:StudioProject,mine:StudioProject,theirs:Studi
   if(!same(a,s)&&!same(b,s)&&!same(a,b))return null;
   sections.push(same(a,s)?b:a);
  }
- return {...theirs,sections};
+ const comments=mergeComments(base.comments,mine.comments,theirs.comments);
+ return {...theirs,sections,...(comments.length||theirs.comments?{comments}:{})};
 }
 

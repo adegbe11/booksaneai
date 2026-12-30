@@ -1,0 +1,120 @@
+/* Reading sizes, comfortable controls, and the editor's menus, block settings and comments. Loaded last. */
+.premium.booksane-studio :is(.section-item small,.canvas-status,.canvas-breadcrumb,.canvas-breadcrumb>span,.save-label,.navigator-bottom small,.navigator-bottom button,.navigator-bottom button span,.navigator-heading>span:last-child,.group-label,.eyebrow,.goal-row,.snapshot small,.review-note p,.review-note strong,.inspector-description,.small-note,.report-download,.file-hint){font-size:12px}
+.premium.booksane-studio :is(.canvas-breadcrumb,.canvas-breadcrumb>span,.canvas-status,.save-label,.section-item small,.navigator-bottom button,.navigator-bottom small,.review-note p,.small-note){color:var(--muted)!important}
+.premium.booksane-studio .canvas-status{height:34px}
+.premium.booksane-studio .inspector-content label{font-size:13px;color:var(--ink)}
+.premium.booksane-studio .inspector-content :is(input:not([type=checkbox]),select){font-size:14px;min-height:40px}
+.premium.booksane-studio .preview-link{font-size:13px;text-decoration:none}
+.premium.booksane-studio .group-adds{display:flex;gap:2px}
+.premium.booksane-studio :is(.group-label button,.section-tools button){width:32px;height:32px;display:grid;place-items:center;border-radius:9px;color:var(--green);background:none}
+.premium.booksane-studio :is(.group-label button,.section-tools button):hover{background:var(--mint)}
+
+/* The import and set-up windows sit in the middle of the screen. */
+.booksane-studio.premium dialog.studio-modal,.booksane-studio.premium dialog.studio-modal:has(.dialog-buddy){position:fixed;inset:0;margin:auto;height:fit-content}
+
+/* Writing toolbar */
+.premium.booksane-studio .writing-toolbar{height:52px;gap:2px}
+.premium.booksane-studio .writing-toolbar>button{min-width:36px;height:36px;padding:0 9px;align-items:center;justify-content:center;border-radius:9px}
+.premium.booksane-studio .writing-toolbar>button:hover:not(:disabled){background:var(--mint)}
+.premium.booksane-studio .writing-toolbar>button.active{background:var(--green);color:#fff}
+.premium.booksane-studio .writing-toolbar>button:disabled{cursor:default;opacity:.35}
+.premium.booksane-studio .writing-toolbar select{font-size:14px;color:var(--ink);height:36px;max-width:150px;padding:0 8px}
+.premium.booksane-studio .writing-toolbar .insert-trigger{gap:6px;font:600 14px SiteSans,sans-serif;color:var(--green);background:var(--mint);padding:0 13px}
+
+.booksane-studio .pop-menu{position:fixed;z-index:200;overflow:auto;padding:6px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #112c2730;overscroll-behavior:contain}
+.booksane-studio .pop-menu button,.premium.booksane-studio .group-label .pop-menu button{display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:48px;padding:7px 11px;border:0;border-radius:11px;background:none;color:var(--ink);text-align:left}
+.booksane-studio .pop-menu button:is(:hover,:focus-visible){background:var(--mint)!important;outline:none}
+.booksane-studio .pop-menu svg{color:var(--green)}
+.booksane-studio .pop-menu strong{display:block;font:600 14px/1.35 SiteSans,sans-serif;letter-spacing:0;text-transform:none}
+.booksane-studio .pop-menu button small{display:block;margin:0;padding:0;font:400 12.5px/1.35 SiteSans,sans-serif;color:var(--muted);letter-spacing:0;text-transform:none}
+
+.premium .block-settings{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:9px 18px;background:#f2f8f5;border-bottom:1px solid var(--line);flex-shrink:0;font-size:13px}
+.premium .block-settings label{display:flex;align-items:center;gap:8px;font-weight:600}
+.premium .block-settings .grow{flex:1 1 190px;min-width:0}
+.premium.booksane-studio .block-settings :is(input,select){height:36px;padding:0 10px;font-size:14px;min-width:0}
+.premium .block-settings .grow input{flex:1;width:100%}
+.premium .block-settings button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--green);font-weight:600}
+.premium .block-settings .block-remove{color:#9c3b22}
+
+/* Blocks as they look while writing */
+.manuscript-prose .verse,.manuscript-prose .letter{margin:1.2em 0;padding:.2em 0 .2em 1.4em;border-left:2px solid var(--line)}
+.manuscript-prose .letter{font-style:italic}
+.manuscript-prose :is(.verse,.letter)>p:last-child{margin-bottom:0}
+.manuscript-prose .msg{position:relative;width:fit-content;min-width:3em;min-height:1.5em;max-width:76%;margin:.5em 0;padding:.35em .85em;border:1px solid #cbd8d3;border-radius:1em 1em 1em .2em;font-size:.92em;line-height:1.45}
+.manuscript-prose .msg-me{margin-left:auto;background:#dcefe8;border-color:transparent;border-radius:1em 1em .2em 1em}
+.manuscript-prose .msg[data-name]{margin-top:1.6em}
+.manuscript-prose .msg[data-name]::before{content:attr(data-name);position:absolute;left:.4em;bottom:100%;white-space:nowrap;font:600 12px/1.7 SiteSans,sans-serif;color:#586965}
+.manuscript-prose .msg-me[data-name]::before{left:auto;right:.4em}
+.manuscript-prose .picture{margin:1.4em 0;text-align:center}
+.manuscript-prose .picture img{margin:auto;border-radius:3px}
+.manuscript-prose .picture:not([data-caption=""])::after{content:attr(data-caption);display:block;margin-top:.5em;font-size:.8em;font-style:italic}
+.manuscript-prose .picture.whole-page{padding:14px;border:1px dashed #9db5ac;border-radius:8px}
+.manuscript-prose .picture.whole-page::before{content:'Whole page';display:block;margin-bottom:10px;font:600 12px SiteSans,sans-serif;color:#586965}
+.manuscript-prose .ProseMirror-selectednode img,.manuscript-prose .footnote-ref.ProseMirror-selectednode{outline:3px solid #22826b;outline-offset:3px;border-radius:3px}
+
+/* Comments */
+.booksane-studio .comments{display:flex;flex-direction:column;gap:14px;margin-top:14px;font-size:14px}
+.booksane-studio .comments form{display:flex;flex-direction:column;gap:9px}
+.booksane-studio .comments textarea{width:100%;padding:11px 12px;font:14px/1.5 SiteSans,sans-serif;resize:vertical}
+.booksane-studio .comments blockquote{display:flex;gap:8px;align-items:center;margin:0;padding:4px 4px 4px 12px;border-left:3px solid #d2a64c;background:#fdf8ea;border-radius:4px 9px 9px 4px;font:italic 15px/1.4 StudioSerif,Georgia,serif}
+.booksane-studio .comments blockquote span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.booksane-studio .comments blockquote button{width:32px;height:32px;display:grid;place-items:center;border:0;background:none;color:inherit}
+.booksane-studio .comment-sign{display:flex;gap:8px;align-items:center}
+.booksane-studio .comment-sign input{flex:1;min-width:0;height:44px;margin:0!important;padding:0 12px;font-size:14px}
+.booksane-studio .comments ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.booksane-studio .comments li{padding:13px 14px 8px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.booksane-studio .comments li.done{opacity:.65}
+.booksane-studio .comment-head{display:flex;justify-content:space-between;gap:10px}
+.booksane-studio .comment-head time{color:var(--muted);font-size:12.5px}
+.booksane-studio .comment-where{display:block;width:100%;padding:5px 0;border:0;background:none;text-align:left;color:var(--green);font-size:13px;font-weight:600}
+.booksane-studio .comment-where q{display:block;color:var(--muted);font:italic 14.5px/1.4 StudioSerif,Georgia,serif}
+.booksane-studio .comments li p{margin:4px 0 6px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.booksane-studio .comment-actions{display:flex;justify-content:space-between}
+.booksane-studio :is(.comment-actions button,.comments-toggle){display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--green);font-weight:600;font-size:13px}
+.booksane-studio :is(.comment-actions button,.comments-toggle):hover{background:var(--mint)}
+.booksane-studio .comments-empty{display:flex;gap:10px;color:var(--muted);line-height:1.5}
+.booksane-studio .inspector-tabs b{min-width:18px;padding:1px 5px;border-radius:99px;background:var(--green);color:#fff;font-size:11px;line-height:16px;text-align:center}
+.booksane-studio .idea-kind{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font:600 13px SiteSans,sans-serif}
+.booksane-studio .idea-kind select{flex:1;min-width:0;height:40px;padding:0 10px;font-size:14px}
+.phone-nav{display:none}
+
+/* Phones and touch screens: nothing smaller than a fingertip. */
+@media(max-width:900px),(pointer:coarse){
+ .premium.booksane-studio :is(button,select,.preview-link,.cover-link,input:not([type=checkbox],[type=radio],[type=range],[type=color],.section-title-input)){min-height:44px}
+ .premium.booksane-studio :is(select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],.section-title-input)){font-size:16px}
+ .premium.booksane-studio :is(.icon-button,.group-label button,.section-tools button,.writing-toolbar>button,.ds-pager button,.modal-close,.desc-toolbar button,.comments blockquote button,.comment-actions button,.proofTurns button,.proofTop>button,.studio-notice button){min-width:44px;min-height:44px;align-items:center;justify-content:center}
+ .premium.booksane-studio :is(.preview-link,.cover-link){display:inline-flex;align-items:center}
+ .premium.booksane-studio .palette-row button{min-height:0}
+ .premium.booksane-studio .tidy-switch{width:52px;height:44px;min-height:44px;border:0;background:none}
+ .premium.booksane-studio .tidy-switch::before{content:'';position:absolute;inset:8px 0;border-radius:99px;background:#cbd8d3}
+ .premium.booksane-studio .tidy-switch[aria-checked=true]::before{background:var(--green)}
+ .premium.booksane-studio .tidy-switch i{top:11px;left:3px;width:22px;height:22px;background:#fff}
+ .premium.booksane-studio .tidy-switch[aria-checked=true] i{transform:translateX(24px)}
+ .premium.booksane-studio .check-label{min-height:44px;font-size:14px!important}
+ .premium.booksane-studio :is(.check-label,.guide-toggle,.check-row) input{width:22px;height:22px}
+ .premium.booksane-studio .writing-toolbar{height:60px;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+ .premium.booksane-studio .writing-toolbar>*{flex-shrink:0}
+ .premium.booksane-studio .canvas-breadcrumb{height:56px}
+ .premium.booksane-studio .inspector-tabs{height:56px}
+ .premium.booksane-studio .proofTurns label select{min-width:64px}
+}
+@media(max-width:900px){.premium.booksane-studio .design-studio{grid-template-columns:minmax(0,1fr)}.premium.booksane-studio .inspector-content :is(input:not([type=checkbox]),select){min-height:44px}}
+@media(max-width:650px){
+ .premium.booksane-studio .workspace-body{grid-template-columns:minmax(0,1fr)}
+ .premium.booksane-studio .workspace-body>*{min-width:0}
+ .premium.booksane-studio .book-navigator{max-height:none;overflow:visible;padding:10px 12px}
+ .premium.booksane-studio .book-navigator>:not(.phone-nav){display:none}
+ .premium.booksane-studio .phone-nav{display:flex;gap:8px}
+ .premium.booksane-studio .phone-nav select{flex:1;min-width:0;padding:0 12px;font-weight:600}
+ .premium.booksane-studio .phone-add{width:48px;display:grid;place-items:center;border:0;border-radius:11px;background:var(--mint);color:var(--green)}
+ .premium.booksane-studio .canvas-breadcrumb>:is(span,svg){display:none}
+ .premium.booksane-studio .workspace-header{height:64px}
+ .premium.booksane-studio .workspace-modes{margin:0;flex:1;min-width:0;padding:3px}
+ .premium.booksane-studio .workspace-modes button{flex:1;padding:0 4px;justify-content:center;font-size:13.5px}
+ .premium.booksane-studio .workspace-header .export-trigger{width:46px;padding:0}
+ .premium.booksane-studio .ds-toolbar{height:auto;flex-wrap:wrap;justify-content:center;gap:4px 12px;padding:8px 10px}
+ .premium.booksane-studio .ds-toolbar .ds-status{width:100%;max-width:none;text-align:center;font-size:12.5px;white-space:nowrap}
+ .premium.booksane-studio .ds-subbar{flex-wrap:wrap}
+ .premium.booksane-studio .block-settings{padding:10px 12px}
+}
+@media(max-width:650px){.premium.booksane-studio .writing-toolbar>select{order:-2;max-width:122px}.premium.booksane-studio .writing-toolbar>.insert-trigger{order:-1}.premium.booksane-studio .writing-toolbar>span{display:none}}

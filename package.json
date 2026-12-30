@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "test:layout": "tsx scripts/layout-check.mts --full",
     "test:browser": "node scripts/browser-tests.mjs",
     "cf:build": "opennextjs-cloudflare build && node cf-postbuild.mjs",
     "cf:deploy": "wrangler deploy"

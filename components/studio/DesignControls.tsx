@@ -2,6 +2,7 @@
 
 import { Check, RotateCcw } from 'lucide-react';
 import type { StudioProject } from '@/lib/studio/model';
+import { justifiedDesign } from '@/lib/studio/publication';
 import { CHOICES, FONTS, FONT_IDS, THEMES, TRIMS, TRIM_IDS, chapterLabel, fontFaceCss, fontStack, resolveDesign, themeById, type DesignOverrides, type ThemeDef } from '@/lib/studio/themes';
 
 type Design = StudioProject['design'];
@@ -47,6 +48,9 @@ function Pick<K extends keyof DesignOverrides>({ label, k, design, options, them
   </select></label>;
 }
 
+/** Drops a setting that has gone back to its default, so the reset button knows nothing is customised. */
+function without(design: Design, key: 'justify' | 'hyphenate'): Design { const next = { ...design }; if (next[key] === undefined) delete next[key]; return next; }
+
 export function DesignControls({ design, change }: { design: Design; change: (next: Design) => void }) {
   const t = themeById(design.theme);
   const r = resolveDesign(design);
@@ -72,6 +76,10 @@ export function DesignControls({ design, change }: { design: Design; change: (ne
     <div className="builder-group"><span className="builder-title">Text</span>
       <Pick label="Paragraphs" k="paragraph" design={design} options={CHOICES.paragraph} themeValue={t.paragraph} set={set}/>
       <Pick label="Scene break" k="sceneBreak" design={design} options={CHOICES.sceneBreak} themeValue={t.sceneBreak} set={set}/>
+      <label>Text edges<select aria-label="Text edges" value={design.justify === undefined ? '' : design.justify ? 'justify' : 'left'} onChange={e => change(without({ ...design, justify: e.target.value ? e.target.value === 'justify' : undefined }, 'justify'))}>
+        <option value="">Theme · {justifiedDesign({ ...design, justify: undefined }) ? 'Even on both sides' : 'Even on the left'}</option><option value="justify">Even on both sides</option><option value="left">Even on the left</option>
+      </select></label>
+      {justifiedDesign(design) && <label className="check-label"><input type="checkbox" checked={design.hyphenate !== false} onChange={e => change(without({ ...design, hyphenate: e.target.checked ? undefined : false }, 'hyphenate'))}/>Divide long words at line ends</label>}
     </div>
     <div className="builder-group"><span className="builder-title">Page</span>
       <Pick label="Running heads" k="runningHead" design={design} options={CHOICES.runningHead} themeValue="author-title" set={set}/>

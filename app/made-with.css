@@ -1,0 +1,37 @@
+/* Made with BookSane: the 3D shelf on the home page */
+@font-face{font-family:ShelfSans;src:url('/fonts/lib/inter-latin-700-normal.woff2');font-weight:700}
+@font-face{font-family:ShelfNarrow;src:url('/fonts/lib/oswald-latin-700-normal.woff2');font-weight:700}
+@font-face{font-family:ShelfSerif;src:url('/fonts/serif-bold.woff2');font-weight:700}
+@font-face{font-family:ShelfOld;src:url('/fonts/lib/libre-baskerville-latin-700-normal.woff2');font-weight:700}
+.edition .bs{--cream:#fbfaf3;--soft:#fbfaf3b8;--gold:#e6c997;position:relative;background:#0d2f29;color:var(--cream);padding:clamp(56px,6vw,96px) 0}
+.edition .bs h2{color:var(--cream);margin:0 0 clamp(26px,3vw,44px);text-align:center}
+.edition .bs .bs-card button{background:none;border:0;color:var(--soft);font:550 15px var(--font-body);min-height:44px;padding:0}
+.edition .bs .bs-card button:hover{color:var(--gold)}
+.edition .bs :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.bs-stage{position:relative;width:100%;aspect-ratio:1144/746}
+.bs-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bs-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.is-ready .bs-poster{opacity:0;transition:opacity 0s .7s}
+.bs-canvas{touch-action:pan-y;opacity:0;transition:opacity .6s}.is-ready .bs-canvas{opacity:1}
+.bs-haze{opacity:0;pointer-events:none;transition:opacity .5s}.is-out .bs-haze{opacity:1}
+.bs-book{pointer-events:none;touch-action:pan-y}.is-out .bs-book{pointer-events:auto;filter:drop-shadow(0 14px 18px #00000080)}
+.bs-card{position:absolute;left:54%;right:4%;top:50%;transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.is-out .bs-card{opacity:1;visibility:visible;transition:opacity .4s .3s}
+.edition .bs-title{margin:0 0 8px;font:600 clamp(26px,3.3vw,46px)/1.08 var(--font-body);letter-spacing:-.035em;color:var(--cream);text-wrap:balance}
+.edition .bs-by{margin:0 0 24px;color:var(--soft);font-size:17px}
+.bs-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;font-size:15px}
+.edition .bs-acts a{min-height:46px;color:var(--cream)}
+.edition .bs-acts a[hidden]{display:none}
+.edition .bs-acts a:hover{color:var(--gold)}
+.edition .bs-acts :is(.bs-read,.bs-read[hidden]+.bs-buy){background:var(--cream);color:#0d2f29;padding:0 22px;border-radius:30px}
+.edition .bs-acts :is(.bs-read,.bs-read[hidden]+.bs-buy):hover{background:var(--gold);color:#0d2f29}
+.bs-links,.bs-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;list-style:none}
+/* no WebGL: a plain readable list */
+.bs-plain .bs-stage{display:none}
+.bs-plain .bs-links{position:static;width:auto;height:auto;clip-path:none;overflow:visible;columns:260px;column-gap:32px;font-size:15px;line-height:1.35}
+.bs-plain .bs-links li{break-inside:avoid;padding:3px 0}
+@media(max-width:700px){
+.bs-stage{width:100vw;margin-inline:calc(50% - 50vw);aspect-ratio:auto;height:max(520px,137vw);max-height:680px}
+.bs-card{left:20px;right:20px;top:auto;bottom:10px;transform:none;text-align:center}
+.edition .bs-by{margin:0 auto 10px}.bs-acts{justify-content:center;gap:4px 18px}.edition .bs-title{font-size:26px;margin-bottom:4px}
+}
+@media(prefers-reduced-motion:reduce){.bs *{transition:none!important}}

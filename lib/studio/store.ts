@@ -21,7 +21,7 @@ function db(): Promise<IDBDatabase> {
       resolve(connection);
     };
     request.onerror = () => { database = undefined; reject(request.error); };
-    request.onblocked = () => { database = undefined; reject(new Error('Booksane is open in another tab that needs closing first.')); };
+    request.onblocked = () => { database = undefined; reject(new Error('BookSane is open in another tab that needs closing first.')); };
   });
   return database;
 }

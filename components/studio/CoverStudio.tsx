@@ -129,7 +129,7 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
     try {
       const front = ebookCanvas(words, s, imgs);
       if (kind === 'ebook') save(await canvasBlob(front, 'image/jpeg', 0.92), `${slug(project)}-ebook-cover.jpg`);
-      if (kind === 'print' && geometry) save(await wrapPdf(geometry, { words, settings: s, ...imgs }, project.title), `${slug(project)}-print-cover-${printer}.pdf`);
+      if (kind === 'print' && geometry) save(await wrapPdf(geometry, { words, settings: s, ...imgs }, project.title), `${slug(project)}-${pages && geometry.pages !== pages + pages % 2 ? "draft" : "print"}-cover-${printer}.pdf`);
       if (kind === '3d') save(await canvasBlob(mockupCanvas(front, wrapColours(s, imgs.upload).bg, 1600, 1600), 'image/png'), `${slug(project)}-3d.png`);
       if (kind === 'story') save(await canvasBlob(mockupCanvas(front, wrapColours(s, imgs.upload).bg, 1080, 1920, PALETTES[s.palette][0]), 'image/png'), `${slug(project)}-story.png`);
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not make that file.'); }
@@ -139,8 +139,9 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
   const status = useMemo(() => {
     if (view !== 'wrap') return s.mode === 'upload' ? 'Your cover' : '1600 × 2560 px · Kindle size';
     if (!geometry) return 'Measuring pages…';
+    if (pages && geometry.pages !== pages + pages % 2) return "Preview only · " + geometry.pages + " pages shown for a " + pages + "-page book";
     return `${geometry.pages} pages · spine ${geometry.spine.toFixed(3)} in · ${geometry.width.toFixed(3)} × ${geometry.height.toFixed(3)} in`;
-  }, [view, geometry, s.mode]);
+  }, [view, geometry, s.mode, pages]);
 
   const notes: string[] = [];
   if (view === 'wrap' && geometry && !geometry.spineText) notes.push(`Spine text starts at ${PRINTERS[printer].spineText} pages.`);
@@ -229,7 +230,7 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
       <div className="builder-block cover-downloads">
         <span className="builder-title">Download</span>
         <button className="primary" disabled={!!busy || !imgs || !ready} onClick={() => void run('ebook')}>{busy === 'ebook' ? <Loader2 size={15} className="spin"/> : <Download size={15}/>}eBook cover · JPG</button>
-        <button className="primary" disabled={!!busy || !imgs || !ready || !geometry} onClick={() => void run('print')}>{busy === 'print' ? <Loader2 size={15} className="spin"/> : <Download size={15}/>}{geometry ? 'Print cover · PDF' : 'Measuring pages…'}</button>
+        <button className="primary" disabled={!!busy || !imgs || !ready || !geometry} onClick={() => void run('print')}>{busy === 'print' ? <Loader2 size={15} className="spin"/> : <Download size={15}/>}{geometry && pages && geometry.pages !== pages + pages % 2 ? 'Download draft cover · PDF' : geometry ? 'Print cover · PDF' : 'Measuring pages…'}</button>
         <div className="two-up">
           <button className="secondary" disabled={!!busy || !imgs || !ready} onClick={() => void run('3d')}>3D book</button>
           <button className="secondary" disabled={!!busy || !imgs || !ready} onClick={() => void run('story')}>Story post</button>
