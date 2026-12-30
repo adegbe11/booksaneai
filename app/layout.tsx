@@ -7,32 +7,8 @@ const playfair = localFont({ src: '../public/fonts/serif.woff2', variable: '--fo
 const garamond = localFont({ src: '../public/fonts/serif.woff2', variable: '--font-garamond', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Booksane Studio — A book worth keeping',
-  description:
-    'A thoughtful publishing studio. Write, organize, design, and export your manuscript as a PDF interior or EPUB.',
-  keywords: [
-    'book formatter',
-    'manuscript formatting',
-    'epub generator',
-    'pdf book',
-    'book design',
-    'self publishing',
-    'KDP formatting',
-    'book template',
-  ],
-  authors: [{ name: 'Booksane' }],
-  openGraph: {
-    title: 'Booksane Studio — A book worth keeping',
-    description: 'A focused publishing studio for writing, designing, and exporting your book.',
-    url: 'https://booksane.com',
-    siteName: 'Booksane',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Booksane Studio — A book worth keeping',
-    description: 'A focused publishing studio for writing, designing, and exporting your book.',
-  },
+  metadataBase: new URL('https://www.booksane.com'),
+  authors: [{ name: 'Collins Asein', url: 'https://collinsasein.com/books' }],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,0 +1,9 @@
+.bookGuide{max-width:780px;padding:48px 6% 96px;box-sizing:content-box;margin:auto;font:18px/1.7 var(--font-inter),sans-serif;color:#314642}
+.bookGuide h1,.bookGuide h2{color:#122e28;line-height:1.12;letter-spacing:-.04em;text-wrap:balance}
+.bookGuide h1{font-size:clamp(38px,5vw,62px);margin:52px 0 24px}
+.bookGuide h2{font-size:clamp(26px,3vw,34px);margin:44px 0 16px}
+.bookGuide p{margin:16px 0}
+.bookGuide img{display:block;width:100%;height:auto;margin:32px 0;border-radius:12px;border:1px solid #dae4df}
+.bookGuide a{color:#126253;text-decoration:underline;text-underline-offset:3px}
+.bookGuide>a:first-child{font:600 30px var(--font-playfair),serif;text-decoration:none}
+.bookGuide .guideStart{display:inline-block;margin-top:24px;padding:12px 22px;background:#125b4d;color:white;border-radius:30px;text-decoration:none}

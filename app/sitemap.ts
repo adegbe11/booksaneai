@@ -1,0 +1,6 @@
+import type {MetadataRoute} from 'next';
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return ['/', '/book-formatting-guide', '/compare', '/editor', '/production', '/press', '/word-to-epub', '/kdp-paperback-formatting', '/book-formatting-templates', '/book-formatting-software']
+    .map(path => ({url: 'https://www.booksane.com' + path}));
+}
