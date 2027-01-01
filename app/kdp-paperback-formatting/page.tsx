@@ -12,7 +12,7 @@ export default function Page(){
  <Link href="/">BookSane</Link>
  <h1>Format a paperback for Amazon KDP</h1>
  <p>Prepare a paperback interior PDF for Amazon KDP. Choose a trim size, check the inside margins and review page breaks before you upload.</p>
- <Link className="guideStart" href="/compare">Start formatting my paperback →</Link>
+ <Link className="guideStart" href="/format">Start formatting my paperback →</Link>
  <img src="/site/print.webp" width="2000" height="1250" alt="BookSane print view"/>
  <h2>Match your paperback size</h2>
 <p>The trim size is the size of the finished page. If you choose 6 × 9 inches in KDP, choose the same size in BookSane. Switching to a smaller page later can change the page count and the space you need for binding.</p>

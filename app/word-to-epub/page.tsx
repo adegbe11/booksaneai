@@ -12,7 +12,7 @@ export default function Page(){
  <Link href="/">BookSane</Link>
  <h1>Convert Word to EPUB for free</h1>
  <p>Turn a DOCX manuscript into an EPUB ebook. Check chapter breaks, compare styles and preview the result before downloading.</p>
- <Link className="guideStart" href="/compare">Import a Word document →</Link>
+ <Link className="guideStart" href="/format">Import a Word document →</Link>
  <img src="/site/ebook.webp" width="2000" height="1250" alt="BookSane ebook view"/>
  <h2>Start with a DOCX file</h2>
 <p>In Word, save a copy of your manuscript as a .docx file. Give each chapter title its own paragraph. Keep italics where they carry meaning, but remove tabs and spaces used to center titles.</p>

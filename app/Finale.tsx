@@ -67,6 +67,6 @@ export default function Finale(){
  return <section ref={root} className="fin" id="your-book" aria-labelledby="finaleTitle">
  <h2 id="finaleTitle" className={title.length>24?'is-long':undefined}>Ready to format <em>{title?title.replace(/[?.!]+$/,''):'your book'}?</em></h2>
  <ClothBook book={book}>{Array.from({length:SHEETS},(_,i) => <div key={i} className="fin-sheet" aria-hidden="true">{near&&<><img src={`/site/finale/draft-${i%2+1}.webp`} alt="" decoding="async" draggable={false}/><img src={`/site/finale/${DONE[i%DONE.length]}.webp`} alt="" draggable={false}/></>}</div>)}</ClothBook>
- <Link className="start" href="/compare">Format my book <ArrowRight size={18}/></Link>
+ <Link className="start" href="/format">Format my book <ArrowRight size={18}/></Link>
  </section>;
 }

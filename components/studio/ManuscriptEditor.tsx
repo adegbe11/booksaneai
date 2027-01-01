@@ -1,8 +1,8 @@
 'use client';
-import { useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useEditor, useEditorState, EditorContent, type Editor } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
-import { ArrowLeftRight, Bold, Feather, ImagePlus, Italic, List, Mail, MessageCircle, Minus, Plus, Quote, Redo2, StickyNote, Superscript, Table2, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeftRight, Bold, Feather, ImagePlus, Italic, Mail, MessageCircle, MessageSquareText, Minus, Plus, Redo2, StickyNote, Superscript, Table2, Trash2, Undo2 } from 'lucide-react';
 import { CALLOUT_TONES, studioExtensions } from '@/lib/studio/extensions';
 import type { StudioSection } from '@/lib/studio/model';
 import Menu from './Menu';
@@ -10,17 +10,27 @@ import Menu from './Menu';
 const KIND = { chapter: 'CHAPTER', part: 'PART', frontmatter: 'FRONT MATTER', backmatter: 'BACK MATTER' };
 const TONES: Record<string, string> = { note: 'Note', tip: 'Tip', warning: 'Warning', quote: 'Pull quote' };
 
-export function ManuscriptEditor({ section, onTitle, onDocument }: { section: StudioSection; onTitle: (title: string) => void; onDocument: (document: StudioSection['document']) => void }) {
+export function ManuscriptEditor({ section, onTitle, onDocument, tools, onComment }: { tools?: ReactNode; onComment?: () => void; section: StudioSection; onTitle: (title: string) => void; onDocument: (document: StudioSection['document']) => void }) {
   const imageRef = useRef<HTMLInputElement>(null);
   const editor = useEditor({ extensions: studioExtensions(), content: section.document as JSONContent, immediatelyRender: false, onUpdate: ({ editor }) => onDocument(editor.getJSON()), editorProps: { attributes: { class: 'manuscript-prose', 'aria-label': 'Chapter content' } } });
   const on = useEditorState({ editor, selector: ({ editor: e }) => ({
-    style: e?.isActive('heading', { level: 2 }) ? 'heading' : e?.isActive('heading', { level: 3 }) ? 'minor' : 'body',
-    bold: !!e?.isActive('bold'), italic: !!e?.isActive('italic'), list: !!e?.isActive('bulletList'), quote: !!e?.isActive('blockquote'),
+    style: e?.isActive('bulletList') ? 'list' : e?.isActive('blockquote') ? 'quote' : e?.isActive('heading', { level: 2 }) ? 'heading' : e?.isActive('heading', { level: 3 }) ? 'minor' : 'body',
+    bold: !!e?.isActive('bold'), italic: !!e?.isActive('italic'),
     undo: !!e?.can().undo(), redo: !!e?.can().redo(),
   }) });
   const run = (f: (c: ReturnType<Editor['chain']>) => ReturnType<Editor['chain']>) => { if (editor) f(editor.chain().focus()).run(); };
   const tool = (label: string, icon: React.ReactNode, action: () => void, active = false, off = false) => <button type="button" title={label} aria-label={label} aria-pressed={active || undefined} className={active ? 'active' : ''} onClick={action} disabled={!editor || off}>{icon}</button>;
   const wrap = (type: 'callout' | 'verse' | 'letter') => editor?.isActive(type) ? run(c => c.lift(type)) : run(c => c.clearNodes().wrapIn(type));
+  function setStyle(to: string) {
+    const now = on?.style, boxed = now === 'list' || now === 'quote';
+    if (to === now) return;
+    run(c => {
+      if (to === 'list') return c.clearNodes().toggleBulletList();
+      if (to === 'quote') return c.clearNodes().toggleBlockquote();
+      if (to === 'body') return boxed ? c.clearNodes() : c.setParagraph();
+      return (boxed ? c.clearNodes() : c).setHeading({ level: to === 'minor' ? 3 : 2 });
+    });
+  }
   function pickImage(file?: File) {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) { window.alert('Choose a PNG or JPEG image smaller than 5 MB.'); return; }
@@ -30,13 +40,11 @@ export function ManuscriptEditor({ section, onTitle, onDocument }: { section: St
   }
   return <>
     <div className="writing-toolbar" role="toolbar" aria-label="Formatting">
-      <select aria-label="Paragraph style" value={on?.style || 'body'} onChange={e => run(c => e.target.value === 'body' ? c.setParagraph() : c.setHeading({ level: e.target.value === 'minor' ? 3 : 2 }))}><option value="body">Body text</option><option value="heading">Subheading</option><option value="minor">Minor heading</option></select>
-      <span/>
+      <select aria-label="Paragraph style" value={on?.style || 'body'} onChange={e => setStyle(e.target.value)}><option value="body">Body text</option><option value="heading">Subheading</option><option value="minor">Minor heading</option><option value="quote">Quote</option><option value="list">Bullet list</option></select>
+      <div className="touch-marks">
       {tool('Bold', <Bold size={17}/>, () => run(c => c.toggleBold()), on?.bold)}
       {tool('Italic', <Italic size={17}/>, () => run(c => c.toggleItalic()), on?.italic)}
-      {tool('Bullet list', <List size={18}/>, () => run(c => c.toggleBulletList()), on?.list)}
-      {tool('Quote', <Quote size={17}/>, () => run(c => c.toggleBlockquote()), on?.quote)}
-      <span/>
+      </div>
       <Menu label="Insert" className="insert-trigger" disabled={!editor} trigger={<><Plus size={16}/>Insert</>} items={[
         { label: 'Scene break', hint: 'A pause between scenes', icon: <Minus size={18}/>, run: () => run(c => c.setHorizontalRule()) },
         { label: 'Image', hint: 'In the text or on its own page', icon: <ImagePlus size={18}/>, run: () => imageRef.current?.click() },
@@ -47,14 +55,47 @@ export function ManuscriptEditor({ section, onTitle, onDocument }: { section: St
         { label: 'Footnote', hint: 'Small print at the foot of the page', icon: <Superscript size={18}/>, run: () => { if (!editor) return; const at = editor.state.selection.from; run(c => c.insertContent({ type: 'footnote', attrs: { note: '' } })); editor.commands.setNodeSelection(at); } },
         { label: 'Table', hint: 'Three columns to start', icon: <Table2 size={18}/>, run: () => run(c => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true })) },
       ]}/>
-      <span/>
-      {tool('Undo', <Undo2 size={17}/>, () => run(c => c.undo()), false, !on?.undo)}
-      {tool('Redo', <Redo2 size={17}/>, () => run(c => c.redo()), false, !on?.redo)}
+      {(on?.undo || on?.redo) && <div className="undo-pair">{tool('Undo', <Undo2 size={17}/>, () => run(c => c.undo()), false, !on.undo)}{on.redo && tool('Redo', <Redo2 size={17}/>, () => run(c => c.redo()))}</div>}
+      {tools && <div className="bar-end">{tools}</div>}
     </div>
+    {editor && <SelectionBar editor={editor} bold={!!on?.bold} italic={!!on?.italic} comment={onComment}/>}
     {editor && <BlockSettings editor={editor}/>}
     <input type="file" accept="image/png,image/jpeg" ref={imageRef} hidden onChange={e => { pickImage(e.target.files?.[0]); e.target.value = ''; }}/>
     <div className="manuscript-scroll"><article className="manuscript-sheet"><span className="eyebrow">{KIND[section.kind]}</span><input aria-label="Section title" className="section-title-input" value={section.title} onChange={e => onTitle(e.target.value)}/><div className="manuscript-rule"/><EditorContent editor={editor}/><span className="end-mark">✦</span></article></div>
   </>;
+}
+
+/** Bold, italic and comment, floating over the words being selected. Touch screens keep these in the bar, clear of the phone's own menu. */
+function SelectionBar({ editor, bold, italic, comment }: { editor: Editor; bold: boolean; italic: boolean; comment?: () => void }) {
+  const range = useEditorState({ editor, selector: ({ editor: e }) => {
+    const { selection, doc } = e.state;
+    return e.isFocused && !selection.empty && !('node' in selection) && doc.textBetween(selection.from, selection.to).trim() ? `${selection.from}-${selection.to}` : '';
+  } });
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+  useEffect(() => {
+    if (!range) { setPlace(null); return; }
+    const [from, to] = range.split('-').map(Number);
+    let pressed = false;
+    const put = () => {
+      if (pressed) return;
+      const a = editor.view.coordsAtPos(from), b = editor.view.coordsAtPos(to, -1), box = editor.view.dom.closest('.manuscript-scroll')?.getBoundingClientRect();
+      const top = a.top - 54 < (box?.top || 0) + 4 ? b.bottom + 10 : a.top - 54;
+      const hidden = !!box && (b.bottom < box.top || a.top > box.bottom);
+      setPlace(hidden ? null : { left: Math.max(90, Math.min(innerWidth - 90, Math.abs(a.top - b.top) < 4 ? (a.left + b.right) / 2 : a.left + 60)), top: Math.max(8, Math.min(innerHeight - 56, top)) });
+    };
+    // Wait for the mouse to let go, so the bar never sits under a selection still being dragged.
+    const down = () => { pressed = true; }, up = () => { pressed = false; put(); };
+    const wait = setTimeout(put, 140);
+    addEventListener('pointerdown', down, true); addEventListener('pointerup', up, true); addEventListener('scroll', put, true); addEventListener('resize', put);
+    return () => { clearTimeout(wait); removeEventListener('pointerdown', down, true); removeEventListener('pointerup', up, true); removeEventListener('scroll', put, true); removeEventListener('resize', put); };
+  }, [range, editor]);
+  if (!range || !place) return null;
+  const button = (label: string, icon: ReactNode, run: () => void, active?: boolean) => <button type="button" aria-label={label} title={label} aria-pressed={active} onMouseDown={e => e.preventDefault()} onClick={run}>{icon}</button>;
+  return <div className="selection-bar" role="toolbar" aria-label="Selected words" style={place}>
+    {button('Bold', <Bold size={17}/>, () => editor.chain().focus().toggleBold().run(), bold)}
+    {button('Italic', <Italic size={17}/>, () => editor.chain().focus().toggleItalic().run(), italic)}
+    {comment && button('Comment', <MessageSquareText size={17}/>, comment)}
+  </div>;
 }
 
 /** Settings for whatever is selected: an image, a footnote, a text message, a callout or a table. */

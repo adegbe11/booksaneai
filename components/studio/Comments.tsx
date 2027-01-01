@@ -34,6 +34,7 @@ export default function Comments({ comments = [], sections, sectionId, author, s
   useEffect(() => {
     // Remember what was selected in the manuscript, because clicking into the comment box clears it.
     const watch = () => { const s = getSelection(); const node = s?.anchorNode; const el = node instanceof Element ? node : node?.parentElement; if (s && !s.isCollapsed && el?.closest('.manuscript-prose')) setQuote(s.toString().split('\n')[0].trim().slice(0, 300)); };
+    watch();
     document.addEventListener('selectionchange', watch);
     return () => document.removeEventListener('selectionchange', watch);
   }, []);

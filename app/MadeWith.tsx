@@ -28,7 +28,7 @@ export default function MadeWith(){
  <div className="binding">
  <h2 id="madeTitle">Books made with BookSane</h2>
  <div className="bs-stage">
- <picture><source media="(max-width:700px)" srcSet="/shelf/shelf-phone.webp"/><img className="bs-poster" src="/shelf/shelf.webp" alt="" width="1600" height="1043"/></picture>
+ <picture><source media="(max-width:700px)" srcSet="/shelf/shelf-phone.webp"/><img className="bs-poster" loading="lazy" src="/shelf/shelf.webp" alt="" width="1600" height="1043"/></picture>
  <canvas className="bs-canvas" tabIndex={0} role="application" aria-label="Bookshelf. Arrow keys move between books, Enter takes one out."/>
  <canvas className="bs-haze" aria-hidden="true"/>
  <canvas className="bs-book" aria-hidden="true"/>

@@ -8,6 +8,7 @@ import {THEMES,themeById} from '@/lib/studio/themes';
 import {spreadHtml} from '@/components/studio/DesignStudio';
 import Finish from './Finish';
 import {autofix} from '@/lib/studio/autofix';
+import {openManuscript} from '@/lib/studio/manuscript';
 import {typedTitle,forgetTypedTitle} from '@/lib/studio/typed-title';
 import './compare.css';
 
@@ -64,23 +65,15 @@ export default function Compare(){
   setBusy(true);fail('');
   if(draft&&!confirm('Replace the current preview? Unsaved layout changes will be lost.')){setBusy(false);return}
   try{
-   if(!file.size)throw Error('This file is empty. Choose a manuscript with text.');
-   if(file.size>20*1024*1024)throw Error('This file exceeds 20 MB. Compress large images and try again.');
-   if(!/\.(docx|xml|txt|booksane)$/i.test(file.name))throw Error('Choose a Word (.docx), text (.txt), BookSane XML or .booksane file.');
-   const {importFile}=await import('@/lib/studio/import');
-   const source={...await importFile(file),id:crypto.randomUUID(),revision:0,updatedAt:Date.now()};
-   if(!source.sections.length||(/\.txt$/i.test(file.name)&&!projectWords(source)))throw Error('No manuscript text found. Check your file and try again.');
-   const backup=/\.booksane$/i.test(file.name);
-   const title=typedTitle();if(title&&!backup)source.title=title;
-   const result=backup?{project:source,report:{total:0}}:autofix(source);
+   const title=typedTitle(),{source,formatted,fixes:made,backup}=await openManuscript(file,title);
    let stored=true;
    forgetTypedTitle();
    try{await saveProject(source,true)}catch{stored=false;fail('This browser could not save the import. Keep your original file and download an editable backup before leaving.')}
    window.history.replaceState(null,'',stored?'/compare?book='+encodeURIComponent(source.id):'/compare');
    setDraft(!stored);nameSource(title&&!backup?title:file.name);restore(false);original(backup?null:source);
-   total(result.report.total);show(result.project);
-   const first=result.project.design.theme,other=first==='heritage'?'literary':'heritage';setPair(picked.current&&picked.current!==first?[picked.current,first]:[first,other])
-  }catch(e){fail(e instanceof Error&&/^(This file|Choose a Word|No manuscript)/.test(e.message)?e.message:'Could not read this manuscript. Check the file format and try saving a fresh copy.')}
+   total(made);show(formatted);
+   const first=formatted.design.theme,other=first==='heritage'?'literary':'heritage';setPair(picked.current&&picked.current!==first?[picked.current,first]:[first,other])
+  }catch(e){fail(e instanceof Error?e.message:'Could not read this manuscript.')}
   finally{setBusy(false)}
  }
  function choose(theme:string){

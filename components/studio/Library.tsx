@@ -49,7 +49,7 @@ export default function Library({ projects, loading, query, setQuery, create, dr
     <button className="libCreate" onClick={create}><Plus size={18}/>Create a book</button></div></div>
     {loading?<p role="status"><Loader2 size={18}/> Opening your library…</p>:<>
     <section className="folioSpot">
-      <div><small>{recent?'Continue writing':'Explore a sample book'}</small>
+      <div><small>{recent?'Last opened':'Explore a sample book'}</small>
       <h2>{recent?recent.title:'The Art of Paying Attention'}</h2>
       <p>{recent?[recent.author, projectWords(recent).toLocaleString()+' words',when(recent.updatedAt)].filter(Boolean).join(' · '):'Open a working manuscript. Edit a chapter, change its typography and see how it reads on paper and on screen.'}</p>
       <button onClick={recent?()=>open(recent):sample}>{recent?'Continue writing':'Open sample book'}<ArrowRight size={17}/></button></div>

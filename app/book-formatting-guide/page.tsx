@@ -15,7 +15,7 @@ export default function Guide(){
   <p>Start with one manuscript and make two files. A PDF keeps each printed page in place. An EPUB lets readers change the text size without losing their place in a sentence.</p>
   <h2>Prepare your Word file</h2>
   <p>Save a copy as a DOCX file. Give every chapter title its own line. Remove empty paragraphs used to push text onto the next page. If you typed page numbers into the manuscript, remove those too.</p>
-  <p>Open the <Link href="/compare">book layout comparison</Link> and choose Import DOCX, TXT or XML. Check the chapter list against your original, especially the first and last chapters.</p>
+  <p>Open <Link href="/format">Format my book</Link> and choose your Word or text file. Check the chapter list against your original, especially the first and last chapters.</p>
   <h2>Choose a layout with a real chapter</h2>
   <p>Compare a chapter with dialogue and a chapter with long paragraphs. Check that scene breaks stand out and that long titles fit. Adjust the font size and line spacing before fine-tuning individual pages.</p>
   <img src="/site/design.webp" width="2000" height="1250" alt="The BookSane design view with a two-page spread and controls for fonts and line spacing"/>
@@ -27,6 +27,6 @@ export default function Guide(){
   <h2>Keep a copy you can edit</h2>
   <p>Your library is stored in this browser. Download an editable backup before changing devices. For a series, use <Link href="/press">batch export</Link> to save several books together. You can also <Link href="/production">review your manuscript for accessibility issues</Link>.</p>
   <h2>More formatting help</h2><ul><li><Link href="/word-to-epub">Word to EPUB</Link></li><li><Link href="/kdp-paperback-formatting">KDP paperbacks</Link></li><li><Link href="/book-formatting-templates">Book templates</Link></li><li><Link href="/book-formatting-software">Software comparison</Link></li></ul>
-  <Link className="guideStart" href="/compare">Format my book for free →</Link>
+  <Link className="guideStart" href="/format">Format my book for free →</Link>
  </main><SiteFooter/></>
 }

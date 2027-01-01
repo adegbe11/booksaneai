@@ -8,6 +8,7 @@ import '@/components/studio/studio.css';
 import '@/components/studio/skin.css';
 import '@/components/studio/atelier.css';
 import '@/components/studio/touch.css';
+import '@/components/studio/calm.css';
 import {listProjects,saveProject} from '@/lib/studio/store';
 import {connect,mergeSections,secret} from '@/lib/studio/room';
 import type {StudioProject,StudioSection} from '@/lib/studio/model';

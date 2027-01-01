@@ -30,7 +30,7 @@ const faq=[
  ['Can I work with a coauthor?', 'Create a room from a saved book and share its private edit link. Anyone with the link can edit. Work in separate sections and save a local copy before the room expires after 30 days of inactivity.'],
  ['How do I prepare a paperback for Amazon KDP or IngramSpark?', 'Match the trim size in BookSane to the size you choose with your publisher. Export the interior PDF and check the margins, page breaks and page numbers in your publisher’s preview. Review any warnings before you approve the book.']
 ];
-const {looks,css}=chapterLooks(['literary','romance','thriller','fantasy','young-adult']);
+const {looks,css,fonts}=chapterLooks(['literary','romance','thriller','fantasy','young-adult']);
 export default function Home(){
  return <><main className="edition">
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({
@@ -43,7 +43,7 @@ export default function Home(){
  <Opening/>
  <BeforeAfter/>
  <style dangerouslySetInnerHTML={{__html:css}}/>
- <Looks looks={looks} total={THEMES.length}/>
+ <Looks looks={looks} fonts={fonts} total={THEMES.length}/>
  <section className="ed" id="studio" aria-labelledby="studioTitle">
  <h2 id="studioTitle">Free online book writing software</h2>
  <Link href="/editor" className="ed-screen" aria-label="Open the book editor"><picture><source media="(max-width:700px)" srcSet="/site/home/editor-phone.webp" width="780" height="1560"/><img src="/site/home/editor.webp" width="1800" height="1125" loading="lazy" alt="The BookSane editor with chapters on the left, the text in the middle and the printed page on the right"/></picture></Link>

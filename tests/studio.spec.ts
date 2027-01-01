@@ -1,7 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import JSZip from 'jszip';
 import { readFileSync } from 'node:fs';
+
+const more = async (page: Page, item: RegExp) => { await page.getByRole('button', { name: 'More', exact: true }).click(); await page.getByRole('menuitem', { name: item }).click(); };
+const options = async (page: Page, title: string, item: string) => { await page.locator('.section-row').getByRole('button', { name: `Options for ${title}`, exact: true }).click(); await page.getByRole('menuitem', { name: item }).click(); };
 
 test('author workflow: edit, save, reopen, checkpoint, publish, and restore', async ({ page }) => {
   const errors: string[] = [];
@@ -11,6 +14,7 @@ test('author workflow: edit, save, reopen, checkpoint, publish, and restore', as
   await page.screenshot({ path: 'artifacts/studio-library.png', fullPage: true });
   await page.getByRole('button', { name: /Open sample book/ }).click();
   await expect(page.getByLabel('Chapter content')).toContainText('The first thing I noticed');
+  await more(page, /^Book details/);
   await page.getByLabel('Book title', { exact: true }).fill('A Book Worth Keeping');
   await page.getByLabel('Author name').fill('Test Author');
   await page.getByLabel('Chapter content').click();
@@ -18,7 +22,7 @@ test('author workflow: edit, save, reopen, checkpoint, publish, and restore', as
   await page.keyboard.type(' A sentence that must survive reopening.');
   await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
   await page.screenshot({ path: 'artifacts/studio-workspace.png', fullPage: true });
-  await page.getByLabel('Version history').click();
+  await more(page, /^Version history/);
   await page.getByRole('button', { name: 'Save checkpoint' }).click();
   await expect(page.locator('.studio-notice')).toContainText('Checkpoint saved');
   await page.getByLabel('Back to library').click();
@@ -69,7 +73,10 @@ test('author workflow: edit, save, reopen, checkpoint, publish, and restore', as
   }
   await page.getByLabel('Close export').click();
   await page.getByLabel('Back to library').click();
+  await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible();
   await page.locator('input[type=file]').first().setInputFiles('artifacts/test-book.booksane');
+  await expect(page.getByLabel('Chapter content')).toBeVisible();
+  await more(page, /^Book details/);
   await expect(page.getByLabel('Book title', { exact: true })).toHaveValue('A Book Worth Keeping');
   await expect(page.getByLabel('Chapter content')).toContainText('A sentence that must survive reopening.');
   expect(errors).toEqual([]);
@@ -82,19 +89,20 @@ test('blank books and section operations preserve rich text', async ({ page }) =
   await expect(page.getByLabel('Chapter content')).toHaveText('');
   await page.getByLabel('Chapter content').fill('Words with meaning');
   await page.getByLabel('Chapter content').press('Control+A');
-  await page.getByRole('button', { name: 'Bold', exact: true }).click();
+  await page.getByRole('toolbar', { name: 'Selected words' }).getByRole('button', { name: 'Bold', exact: true }).click();
   await expect(page.locator('.manuscript-prose strong')).toContainText('Words with meaning');
-  await page.getByLabel('Duplicate section').click();
+  await options(page, 'Chapter One', 'Duplicate');
   await expect(page.getByLabel('Chapter content')).toContainText('Words with meaning');
   await expect(page.locator('.manuscript-prose strong')).toContainText('Words with meaning');
-  await page.getByLabel('Add chapter', { exact: true }).click();
+  await page.getByRole('button', { name: 'Add chapter', exact: true }).click();
+  await page.getByRole('menuitem', { name: /^Chapter/ }).click();
   await page.getByLabel('Section title').fill('A new chapter');
   await page.getByLabel('Chapter content').fill('New chapter body');
-  await page.getByLabel('Move section up').click();
+  await options(page, 'A new chapter', 'Move up');
   await page.getByLabel('Back to library').click();
   await page.reload();
   await page.getByRole('button', { name: /Untitled book/ }).click();
-  await page.getByRole('button', { name: /A new chapter/ }).click();
+  await page.locator('.section-item', { hasText: 'A new chapter' }).click();
   await expect(page.getByLabel('Chapter content')).toContainText('New chapter body');
 });
 
@@ -173,6 +181,7 @@ test('first-book onboarding explains choices, creates a named book, and provides
   await page.getByLabel('Setup author name').fill('A New Author');
   await page.screenshot({ path: 'artifacts/onboarding-setup.png', fullPage: true });
   await page.getByRole('button', { name: 'Start writing', exact: true }).click();
+  await more(page, /^Book details/);
   await expect(page.getByLabel('Book title', { exact: true })).toHaveValue('My First Book');
   await expect(page.getByLabel('Author name')).toHaveValue('A New Author');
   await expect(page.getByRole('region', { name: 'Next step guidance' })).toBeVisible();
@@ -181,7 +190,7 @@ test('first-book onboarding explains choices, creates a named book, and provides
   await page.screenshot({ path: 'artifacts/onboarding-writing.png', fullPage: true });
   await page.getByLabel('Hide getting-started guidance').click();
   await expect(page.getByRole('region', { name: 'Next step guidance' })).toHaveCount(0);
-  await page.getByLabel('Getting started help').click();
+  await more(page, /^Getting started help/);
   await expect(page.getByRole('dialog', { name: 'One book. Three simple stages.' })).toBeVisible();
   await page.getByRole('button', { name: /Design & preview Choose/ }).click();
   await expect(page.getByLabel('Trim size')).toBeVisible();
@@ -215,15 +224,17 @@ test('new tools: parts, find and replace, publishing details, device preview and
   await page.goto('/editor');
   await page.getByRole('button', { name: /Open sample book/ }).click();
   await expect(page.getByLabel('Chapter content')).toBeVisible();
-  await page.getByRole('button', { name: 'Add part or special chapter' }).click();
+  await page.getByRole('button', { name: 'Add chapter', exact: true }).click();
   await page.getByRole('menuitem', { name: /^Part/ }).click();
   await expect(page.locator('.section-item.is-part')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Find and replace' }).click();
+  await more(page, /^Find and replace/);
   await page.getByLabel('Find text').fill('kettle');
   await expect(page.getByText('1 match in this book')).toBeVisible();
   await page.getByLabel('Replace with').fill('teapot');
   await page.getByRole('button', { name: 'Replace all' }).click();
   await expect(page.getByText('Replaced 1 match.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await more(page, /^Book details/);
   await page.getByText('Series and other books').click();
   await page.getByLabel('Also by').fill('The Quiet Year\nSmall Rooms');
   await page.getByRole('button', { name: 'Insert', exact: true }).click();
@@ -237,6 +248,7 @@ test('new tools: parts, find and replace, publishing details, device preview and
   const ebook = page.frameLocator('iframe[title="eBook preview"]');
   await expect(ebook.getByText('Also by Alex Morgan')).toBeVisible();
   await expect(ebook.getByText('teapot', { exact: false })).toBeVisible();
+  await page.getByText('Cover size', { exact: true }).click();
   await expect(page.getByText(/Spine width/)).toBeVisible({ timeout: 60000 });
   await page.getByRole('button', { name: 'Hardcover' }).click();
   await expect(page.getByText('Spine hinge')).toBeVisible();
@@ -255,6 +267,7 @@ test('cover studio: designed front, full wrap with barcode, 3D, and downloads', 
   await page.getByRole('radio', { name: 'Colours 4' }).click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'artifacts/cover-front.png' });
+  await page.getByText('Back cover', { exact: true }).click();
   await page.getByLabel('Back cover blurb').fill('A quiet book about noticing. Twelve short essays on light, streets, neighbours and the stories we carry.\n\nFor anyone who has ever stopped to look.');
   await page.getByLabel('About the author').fill('Alex Morgan writes about everyday life and the things we notice when we slow down.');
   await page.getByLabel('ISBN').fill('978-0-306-40615-7');
@@ -320,7 +333,7 @@ test('store page: description with KDP checks, keywords with ideas, free sample'
   await page.goto('/editor');
   await page.getByRole('button', { name: /Open sample book/ }).click();
   await page.getByRole('button', { name: 'Store', exact: true }).click();
-  await expect(page.getByText('Write your description.')).toBeVisible();
+  await expect(page.getByText('Your description shows here.')).toBeVisible();
   await page.getByRole('button', { name: 'Start a draft' }).click();
   const editor = page.getByLabel('Book description');
   await editor.click();

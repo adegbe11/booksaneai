@@ -11,7 +11,7 @@ import {MeasuredPages} from '@/components/studio/BookPreview';
 import {ChevronLeft,ChevronRight,Maximize2,Minimize2,Minus,Plus,SlidersHorizontal,BookOpen,ClipboardCheck,Download,X} from 'lucide-react';
 import {saveProject} from '@/lib/studio/store';
 
-export default function Finish({initial,back,restored}:{restored:boolean;initial:StudioProject;back:(book:StudioProject)=>void}){
+export default function Finish({initial,back,restored,home='/compare'}:{home?:string;restored:boolean;initial:StudioProject;back:(book:StudioProject)=>void}){
  const [p,set]=useState(()=>({...initial,cover:initial.cover||defaultCover()})),[mode,view]=useState('Paperback'),[angle,turn]=useState(-26);
  const [pages,count]=useState<number|null>(null),[failed,layoutError]=useState(false);
  const [target,store]=useState<EpubTarget>('universal'),[busy,wait]=useState(false),[message,say]=useState('');
@@ -81,7 +81,7 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
     await saveProject(copy,true);
     revision.current=copy.revision;
     remember(p);
-    window.history.replaceState(null,'','/compare?book='+encodeURIComponent(copy.id));
+    window.history.replaceState(null,'',home+'?book='+encodeURIComponent(copy.id));
     if(kind==='save'){say('');return}
    }
    if(['edit','cover','write','store'].includes(kind)){leaving.current=true;location.assign('/editor?design='+encodeURIComponent(p.id)+'&step='+kind);return}
@@ -115,7 +115,7 @@ export default function Finish({initial,back,restored}:{restored:boolean;initial
  return <div className={expanded?"finish immersive":"finish"}>
  <div className="finishTop"><div className="folio"><small>BOOKSANE / STUDIO</small><h1>{p.title||'Untitled book'}</h1><p>{themeById(p.design.theme).name} · {projectWords(p).toLocaleString()} words · {saved===p?'Saved on this device':'Save to keep changes'}</p></div>
  <div className="actions"><button disabled={busy||saved===p} onClick={()=>run('save')}>{saved===p?'✓ Saved':'Save book'}</button><button onClick={()=>showPanel(3)}>Export ↓</button></div></div>
- <nav className="bookflow" aria-label="Book workspace">{(['write','edit','cover','store'] as const).map((v,i)=><button disabled={busy} key={v} onClick={()=>run(v)}>{['Write','Design','Cover','Store'][i]}</button>)}<strong aria-current="step">Finish</strong><button className="compareLink" disabled={busy} onClick={()=>back({...p,revision:revision.current})}>Compare styles</button></nav>
+ <nav className="bookflow" aria-label="Book workspace">{(['write','edit','cover','store'] as const).map((v,i)=><button disabled={busy} key={v} onClick={()=>run(v)}>{['Write','Design','Cover','Store'][i]}</button>)}<strong aria-current="step">Finish</strong><button className="compareLink" disabled={busy} onClick={()=>back({...p,revision:revision.current})}>{home==='/format'?'Change style':'Compare styles'}</button></nav>
  {message&&<div className="flash" role="status">{message}</div>}
  <div className="desk">
  <div className="reader">

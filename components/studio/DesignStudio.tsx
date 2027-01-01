@@ -5,7 +5,7 @@ import { BookOpen, ChevronLeft, ChevronRight, Columns2, Smartphone } from 'lucid
 import { documentHtml, escape, type StudioProject } from '@/lib/studio/model';
 import { justified, publicationCss } from '@/lib/studio/publication';
 import { TRIMS, numberedHeading, unnumberedHeading, chapterLabel, chapterOpening, coverSize, fontStack, resolveDesign } from '@/lib/studio/themes';
-import { DesignControls, ThemeGallery, TrimSelect } from './DesignControls';
+import { DesignControls, Group, ThemeGallery, TrimSelect } from './DesignControls';
 import { DEVICES, EbookPreview, MeasuredPages, trimLabel, type Device } from './BookPreview';
 import type { ReaderTheme } from '@/lib/studio/publication';
 
@@ -23,7 +23,9 @@ export function spreadHtml(project: StudioProject, chapterId: string, single = f
   const chapterNo = project.sections.slice(0, index + 1).filter(s => s.kind === 'chapter' && !unnumberedHeading(s.title)).length;
   const label = section?.kind === 'chapter' && !numberedHeading(section.title) && !unnumberedHeading(section.title) ? chapterLabel(d.label, chapterNo) : '';
   const right = section ? `<section class="book-section ${section.kind}"><header class="section-head">${label ? `<div class="section-label">${label}</div>` : ''}<h1>${escape(section.title)}</h1></header>${section.kind === 'chapter' ? chapterOpening(documentHtml(section.document), d) : documentHtml(section.document)}</section>` : '';
-  const left = previous ? `<section class="book-section ${previous.kind} tail">${documentHtml(previous.document)}</section>` : '';
+  const opener = `<div class="opener"><b>${escape(project.title)}</b>${project.author ? `<span>${escape(project.author)}</span>` : ''}</div>`;
+  // Facing a first chapter, show the title page rather than a lonely dedication.
+  const left = previous?.kind === 'chapter' ? `<section class="book-section ${previous.kind} tail">${documentHtml(previous.document)}</section>` : '';
   const head = d.runningHead === 'none' ? ['', ''] : d.runningHead === 'title-chapter' ? [project.title, section?.title || ''] : [project.author, project.title];
   return `<!doctype html><html lang="${escape(project.language)}"><head><meta charset="utf-8"><style>${publicationCss(project)}
   ${justified(project) ? '.book-section>p:not(.scene-break){text-align:justify}' : ''}
@@ -36,9 +38,9 @@ export function spreadHtml(project: StudioProject, chapterId: string, single = f
   .flow{height:100%;overflow:hidden;display:flex;flex-direction:column;-webkit-mask:linear-gradient(#000 86%,transparent);mask:linear-gradient(#000 86%,transparent)}.page.l .flow{justify-content:flex-end}
   .rh{position:absolute;top:${0.38 * 96}px;font:8pt ${fontStack(d.body)};color:#000}.page.l .rh{left:${0.65 * 96}px}.page.r .rh{right:${0.65 * 96}px}
   .pn{position:absolute;bottom:${0.4 * 96}px;left:0;right:0;text-align:center;font:9pt ${fontStack(d.body)};color:#000}.pn.l{text-align:left;left:${0.65 * 96}px}.pn.r{text-align:right;right:${0.65 * 96}px}
-  .empty{display:flex;height:100%;align-items:center;justify-content:center;color:#bbb;font:italic 11pt ${fontStack(d.body)}}
+  .opener{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1.5in 0 .6in;text-align:center;color:#111;font:13pt ${fontStack(d.body)}}.opener b{font:400 32pt/1.15 ${fontStack(d.heading)};overflow-wrap:anywhere;text-wrap:balance}
   ${single ? '.page.l{display:none}.spread{filter:none;transition:none}' : ''}</style></head><body><div class="stage"><div class="spread" id="spread">
-  <div class="page l">${left && head[0] ? `<div class="rh">${escape(head[0])}</div>` : ''}<div class="flow">${left || '<div class="empty"></div>'}</div></div>
+  <div class="page l">${left && head[0] ? `<div class="rh">${escape(head[0])}</div>` : ''}<div class="flow">${left || opener}</div></div>
   <div class="page r"><div class="flow">${right}</div></div>
   </div></div><script>
   addEventListener('message',e=>{
@@ -107,7 +109,7 @@ export default function DesignStudio({ project, change, selectedId, select }: { 
   const status = failed ? 'Layout failed. Try a simpler manuscript.' : pages ? `${pages} measured pages · ${trimLabel(project).replace('A5 · ', 'A5 · ')}` : 'Measuring pages…';
   return <div className="design-studio">
     <aside className="ds-themes" aria-label="Themes">
-      <div className="ds-head"><span className="eyebrow">THEMES</span><h2>Find your book’s look.</h2><p>Pick a theme. Your words stay the same.</p></div>
+      <div className="ds-head"><h2>Choose a style</h2></div>
       <ThemeGallery design={project.design} select={theme => setDesign({ ...project.design, theme })}/>
     </aside>
     <main className="ds-stage">
@@ -136,10 +138,10 @@ export default function DesignStudio({ project, change, selectedId, select }: { 
       </div>}
     </main>
     <aside className="ds-custom" aria-label="Customise">
-      <div className="ds-head"><span className="eyebrow">CUSTOMISE</span><h2>Make it yours.</h2></div>
+      <div className="ds-head"><h2>Adjust it</h2></div>
       <TrimSelect design={project.design} change={setDesign}/>
       <DesignControls design={project.design} change={setDesign}/>
-      <CoverCard project={project} pages={pages} change={change}/>
+      <Group title="Cover size"><CoverCard project={project} pages={pages} change={change}/></Group>
     </aside>
   </div>;
 }
@@ -147,7 +149,7 @@ export default function DesignStudio({ project, change, selectedId, select }: { 
 function CoverCard({ project, pages, change }: { project: StudioProject; pages: number | null; change: (fn: (p: StudioProject) => StudioProject) => void }) {
   const [binding, setBinding] = useState<'paperback' | 'hardcover'>('paperback');
   const paper = project.publishing?.paper || 'white';
-  const head = <div className="cover-head"><span className="builder-title">Cover size</span><div className="ds-seg small" role="group" aria-label="Binding">{(['paperback', 'hardcover'] as const).map(b => <button key={b} aria-pressed={binding === b} className={binding === b ? 'on' : ''} onClick={() => setBinding(b)}>{b === 'paperback' ? 'Paperback' : 'Hardcover'}</button>)}</div></div>;
+  const head = <div className="cover-head"><div className="ds-seg small" role="group" aria-label="Binding">{(['paperback', 'hardcover'] as const).map(b => <button key={b} aria-pressed={binding === b} className={binding === b ? 'on' : ''} onClick={() => setBinding(b)}>{b === 'paperback' ? 'Paperback' : 'Hardcover'}</button>)}</div></div>;
   if (!pages) return <div className="cover-card">{head}<p className="cover-wait">Measuring pages…</p></div>;
   const inch = (n: number) => `${n.toFixed(3)} in`;
   const mm = (n: number) => `${(n * 25.4).toFixed(1)} mm`;

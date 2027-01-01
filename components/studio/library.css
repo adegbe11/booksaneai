@@ -15,7 +15,7 @@
 .folioSpot{display:grid;grid-template-columns:55% 45%;background:radial-gradient(ellipse at 82% 100%,#608377,#184e45 39%,#0a332e 85%);color:white;overflow:hidden;border-radius:24px;position:relative}
 .folioSpot>div:first-child{padding:clamp(34px,4vw,60px);align-self:center;min-width:0}
 .folioSpot small{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#e4cca4}
-.folioSpot h2{font:400 clamp(36px,4vw,62px)/1.04 var(--font-playfair),Georgia;letter-spacing:-.035em;margin:16px 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.folioSpot h2{font:400 clamp(36px,4vw,62px)/1.04 var(--font-playfair),Georgia;letter-spacing:-.035em;margin:16px 0;padding-bottom:.16em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .folioSpot p{color:#d7e4df;max-width:48ch;overflow-wrap:anywhere;margin:0 0 26px}
 .folioSpot button{color:#12362f;border:0}
 .folioArt{display:grid;place-items:center;perspective:1200px;position:relative;background:repeating-linear-gradient(118deg,transparent 0 13%,#ffffff07 14% 21%,transparent 23% 30%)}
@@ -60,7 +60,7 @@
 .folioLibrary .folio-cover{width:100%;overflow:hidden;align-items:center}
 .folioLibrary .folio-tag{display:block}
 .folioLibrary .folio-cover-author{max-width:100%}
-.premium.booksane-studio .folioSpot h2{margin:14px 0}
+.premium.booksane-studio .folioSpot h2{margin:14px 0 6px}
 .premium.booksane-studio .folioSpot p{margin:0 0 24px}
 .premium.booksane-studio .folioTools input{border:none!important;box-shadow:none;background:transparent}
 .premium.booksane-studio .folioTools select{border:1px solid var(--line)!important}

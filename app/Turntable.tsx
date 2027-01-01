@@ -12,8 +12,8 @@ const TURNS:Turn[] = [
  {word:'WRITE',go:'Start writing',href:'/editor',back:[216,226,238],ink:'#7f97bd',shape:'tablet',image:'write'},
  {word:'DESIGN',go:'Compare styles',href:'/compare',back:[230,221,205],ink:'#bfa57c',shape:'book',image:'design',spine:'#f1ede3'},
  {word:'COVER',go:'Open the studio',href:'/editor',back:[222,230,219],ink:'#7fa38c',shape:'book',image:'cover',spine:'#1f3d2f'},
- {word:'PRINT',go:'Format a paperback',href:'/compare',back:[240,221,215],ink:'#cc8f87',shape:'stack',image:'print',spine:'#123a5a'},
- {word:'EBOOK',go:'Make an ebook',href:'/compare',back:[226,221,236],ink:'#9a8abb',shape:'tablet',image:'ebook'},
+ {word:'PRINT',go:'Format a paperback',href:'/format',back:[240,221,215],ink:'#cc8f87',shape:'stack',image:'print',spine:'#123a5a'},
+ {word:'EBOOK',go:'Make an ebook',href:'/format',back:[226,221,236],ink:'#9a8abb',shape:'tablet',image:'ebook'},
  {word:'SELL',go:'Open the studio',href:'/editor',back:[243,227,205],ink:'#d3a05f',shape:'phone',image:'sell'},
  {word:'SHARE',go:'Create a room',href:'/room',back:[212,230,228],ink:'#74a9a3',shape:'phone',image:'share'},
 ];

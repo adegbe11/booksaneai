@@ -10,6 +10,7 @@ import {
   type CoverCheck, type CoverImages, type CoverSettings, type CoverStyle, type Printer,
 } from '@/lib/studio/cover';
 import { MeasuredPages } from './BookPreview';
+import { Group } from './DesignControls';
 
 type View = 'front' | 'wrap' | '3d';
 
@@ -150,7 +151,7 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
 
   return <div className="design-studio cover-studio">
     <aside className="ds-themes" aria-label="Cover designs">
-      <div className="ds-head"><span className="eyebrow">COVERS</span><h2>Dress your book.</h2></div>
+      <div className="ds-head"><h2>Choose a cover</h2></div>
       <div className="cover-styles">
         <button className={`cover-style upload-tile ${s.mode === 'upload' ? 'on' : ''}`} aria-pressed={s.mode === 'upload'} onClick={() => (s.image ? set({ mode: 'upload' }) : fileRef.current?.click())}>
           {s.image ? <img src={s.image} alt=""/> : <span className="upload-face"><Upload size={22}/>Upload</span>}
@@ -183,7 +184,7 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
     </main>
 
     <aside className="ds-custom" aria-label="Cover settings">
-      <div className="ds-head"><span className="eyebrow">CUSTOMISE</span><h2>Make it yours.</h2></div>
+      <div className="ds-head"><h2>Adjust it</h2></div>
       <div className="cover-words">
         <label>Title<input aria-label="Cover title" value={project.title} onChange={e => change(p => ({ ...p, title: e.target.value }))}/></label>
         <label>Subtitle<input aria-label="Cover subtitle" value={project.subtitle} placeholder="Optional" onChange={e => change(p => ({ ...p, subtitle: e.target.value }))}/></label>
@@ -214,8 +215,7 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
         <label className="check-row"><input type="checkbox" checked={!!s.border} onChange={e => set({ border: e.target.checked })}/>Thin grey border on the ebook cover</label>
       </div>}
 
-      <div className="builder-block back-block">
-        <span className="builder-title">Back cover</span>
+      <Group title="Back cover"><div className="builder-block back-block">
         <label>Blurb<textarea aria-label="Back cover blurb" rows={6} maxLength={3000} value={s.blurb || ''} placeholder="What the book is about" onChange={e => set({ blurb: e.target.value })}/></label>
         <label>About the author<textarea aria-label="About the author" rows={3} maxLength={1200} value={s.bio || ''} onChange={e => set({ bio: e.target.value })}/></label>
         {s.authorPhoto ? <div className="photo-row round"><img src={s.authorPhoto} alt=""/><button className="secondary" onClick={() => authorRef.current?.click()}>Change</button><button className="icon-button" aria-label="Remove author photo" onClick={() => set({ authorPhoto: undefined })}><Trash2 size={15}/></button></div>
@@ -225,7 +225,7 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
           <label>Printer<select aria-label="Printer" value={printer} onChange={e => set({ printer: e.target.value as Printer })}>{(Object.keys(PRINTERS) as Printer[]).map(k => <option key={k} value={k}>{PRINTERS[k].name}</option>)}</select></label>
           <label>Paper<select aria-label="Cover paper" value={paper} onChange={e => change(p => ({ ...p, publishing: { ...(p.publishing || {}), paper: e.target.value as 'white' | 'cream' } }))}><option value="white">White</option><option value="cream">Cream</option></select></label>
         </div>
-      </div>
+      </div></Group>
 
       <div className="builder-block cover-downloads">
         <span className="builder-title">Download</span>

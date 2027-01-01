@@ -58,6 +58,8 @@ export default function StoreStudio({ project, change }: { project: StudioProjec
   const checks = checkDescription(l.description);
   const keys = Array.from({ length: KEYWORD_SLOTS }, (_, i) => l.keywords?.[i] || '');
   const dups = keywordDuplicates(keys);
+  // One empty box at a time: the next appears when this one is filled.
+  const boxes = Math.min(KEYWORD_SLOTS, keys.reduce((last, k, i) => k.trim() ? i + 1 : last, 0) + 1);
   const [kind, setKind] = useState('');
   const ideas = useMemo(() => keywordIdeas(project, 12, kind || undefined), [kind, project.sections, project.title, project.subtitle]); // eslint-disable-line react-hooks/exhaustive-deps
   const used = new Set(keys.map(k => k.trim().toLowerCase()));
@@ -83,13 +85,13 @@ export default function StoreStudio({ project, change }: { project: StudioProjec
 
   return <div className="store-studio">
     <section className="store-main">
-      <div className="ds-head"><span className="eyebrow">STORE PAGE</span><h2>Sell your book.</h2></div>
+      <div className="ds-head"><h2>Sell your book</h2></div>
       <div className="store-card">
         <div className="store-card-head"><h3>Description</h3><span className={`desc-count ${html.length > DESCRIPTION_LIMIT ? 'over' : ''}`}>{html.length.toLocaleString()} / {DESCRIPTION_LIMIT.toLocaleString()}</span></div>
         <DescriptionEditor doc={l.description} epoch={epoch} onChange={description => set({ description })}/>
         {!text && <button className="secondary" onClick={() => { set({ description: draftDescription(project) }); setEpoch(e => e + 1); }}><Sparkles size={14}/>{project.cover?.blurb?.trim() ? 'Start from my back cover' : 'Start a draft'}</button>}
-        <ul className="store-checks">{checks.map(c => <li key={c.message} className={c.ok ? 'ok' : 'warn'}>{c.ok ? <Check size={14}/> : <AlertCircle size={14}/>}{c.message}</li>)}</ul>
-        <div className="store-actions"><CopyButton text={html} label="Copy for KDP"/><CopyButton text={text} label="Copy plain text"/></div>
+        {text && <><ul className="store-checks">{checks.map(c => <li key={c.message} className={c.ok ? 'ok' : 'warn'}>{c.ok ? <Check size={14}/> : <AlertCircle size={14}/>}{c.message}</li>)}</ul>
+        <div className="store-actions"><CopyButton text={html} label="Copy for KDP"/><CopyButton text={text} label="Copy plain text"/></div></>}
       </div>
       <div className="store-card store-preview" aria-label="Store page preview">
         <div className="store-preview-head">
@@ -104,10 +106,10 @@ export default function StoreStudio({ project, change }: { project: StudioProjec
       <div className="store-card">
         <div className="store-card-head"><h3>Keywords</h3><span className="desc-count">{keys.filter(k => k.trim()).length} / {KEYWORD_SLOTS}</span></div>
         <ol className="keyword-list">
-          {keys.map((k, i) => {
+          {keys.slice(0, boxes).map((k, i) => {
             const problem = dups.includes(i) ? 'Same as another box.' : checkKeyword(k, project);
             return <li key={i}>
-              <span className="keyword-box"><input aria-label={`Keyword ${i + 1}`} value={k} placeholder={i === 0 ? 'What would a reader type?' : ''} onChange={e => setKey(i, e.target.value)}/><small className={k.trim().length > KEYWORD_LIMIT ? 'over' : ''}>{k.trim().length}/{KEYWORD_LIMIT}</small></span>
+              <span className="keyword-box"><input aria-label={`Keyword ${i + 1}`} value={k} placeholder={i === 0 ? 'What would a reader type?' : ''} onChange={e => setKey(i, e.target.value)}/>{k.trim() && <small className={k.trim().length > KEYWORD_LIMIT ? 'over' : ''}>{k.trim().length}/{KEYWORD_LIMIT}</small>}</span>
               {problem && <p className="keyword-problem"><AlertCircle size={12}/>{problem}</p>}
             </li>;
           })}

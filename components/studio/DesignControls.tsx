@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, RotateCcw } from 'lucide-react';
 import type { StudioProject } from '@/lib/studio/model';
 import { justifiedDesign } from '@/lib/studio/publication';
 import { CHOICES, FONTS, FONT_IDS, THEMES, TRIMS, TRIM_IDS, chapterLabel, fontFaceCss, fontStack, resolveDesign, themeById, type DesignOverrides, type ThemeDef } from '@/lib/studio/themes';
@@ -34,7 +34,7 @@ export function ThemeGallery({ design, select }: { design: Design; select: (them
       {THEMES.map(t => <button key={t.id} aria-pressed={design.theme === t.id} aria-label={`${t.name} theme`} className={`theme-card ${design.theme === t.id ? 'selected' : ''}`} onClick={() => select(t.id)}>
         <MiniPage theme={t}/>
         <span className="theme-name">{t.name}{design.theme === t.id && <Check size={13}/>}</span>
-        <small className="theme-genre">{t.genre}</small>
+        {t.genre !== t.name && <small className="theme-genre">{t.genre}</small>}
       </button>)}
     </div>
   </>;
@@ -51,6 +51,11 @@ function Pick<K extends keyof DesignOverrides>({ label, k, design, options, them
 /** Drops a setting that has gone back to its default, so the reset button knows nothing is customised. */
 function without(design: Design, key: 'justify' | 'hyphenate'): Design { const next = { ...design }; if (next[key] === undefined) delete next[key]; return next; }
 
+/** One quiet row that opens. Opening another closes it. */
+export function Group({ title, now, children }: { title: string; now?: string; children: React.ReactNode }) {
+  return <details className="design-group" name="design-group"><summary>{title}{now && <small>{now}</small>}<ChevronDown size={16}/></summary><div>{children}</div></details>;
+}
+
 export function DesignControls({ design, change }: { design: Design; change: (next: Design) => void }) {
   const t = themeById(design.theme);
   const r = resolveDesign(design);
@@ -58,13 +63,13 @@ export function DesignControls({ design, change }: { design: Design; change: (ne
   const fonts = Object.fromEntries(FONT_IDS.map(id => [id, FONTS[id].label]));
   const custom = Object.keys(design).some(k => !['theme', 'trim', 'fontSize', 'lineHeight', 'recto'].includes(k));
   return <div className="design-builder">
-    <div className="builder-group"><span className="builder-title">Fonts</span>
+    <div className="design-numbers"><label>Type size<select aria-label="Type size" value={design.fontSize} onChange={e => change({ ...design, fontSize: Number(e.target.value) })}>{[9, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20].map(size => <option value={size} key={size}>{size} pt</option>)}</select></label>
+      <label>Line spacing<select aria-label="Line spacing" value={design.lineHeight} onChange={e => change({ ...design, lineHeight: Number(e.target.value) })}>{[1.2, 1.3, 1.35, 1.4, 1.5, 1.65, 1.8, 2].map(size => <option value={size} key={size}>{size}</option>)}</select></label></div>
+    <Group title="Fonts" now={FONTS[r.body].label}>
       <Pick label="Text font" k="bodyFont" design={design} options={fonts} themeValue={t.body} set={set}/>
       <Pick label="Heading font" k="headingFont" design={design} options={fonts} themeValue={t.heading} set={set}/>
-      <div className="design-numbers"><label>Type size<select aria-label="Type size" value={design.fontSize} onChange={e => change({ ...design, fontSize: Number(e.target.value) })}>{[9, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20].map(size => <option value={size} key={size}>{size} pt</option>)}</select></label>
-        <label>Line spacing<select aria-label="Line spacing" value={design.lineHeight} onChange={e => change({ ...design, lineHeight: Number(e.target.value) })}>{[1.2, 1.3, 1.35, 1.4, 1.5, 1.65, 1.8, 2].map(size => <option value={size} key={size}>{size}</option>)}</select></label></div>
-    </div>
-    <div className="builder-group"><span className="builder-title">Chapter openings</span>
+    </Group>
+    <Group title="Chapter openings">
       <Pick label="Chapter label" k="chapterLabel" design={design} options={CHOICES.chapterLabel} themeValue={t.label} set={set}/>
       <Pick label="Alignment" k="headingAlign" design={design} options={CHOICES.headingAlign} themeValue={t.align} set={set}/>
       <Pick label="Title style" k="headingCase" design={design} options={CHOICES.headingCase} themeValue={t.case} set={set}/>
@@ -72,20 +77,20 @@ export function DesignControls({ design, change }: { design: Design; change: (ne
       <Pick label="First letter" k="dropCap" design={design} options={CHOICES.dropCap} themeValue={t.dropCap} set={set}/>
       <Pick label="First line" k="firstLine" design={design} options={CHOICES.firstLine} themeValue={t.firstLine} set={set}/>
       <label className="check-label"><input type="checkbox" checked={design.recto} onChange={e => change({ ...design, recto: e.target.checked })}/>Start chapters on right-hand pages</label>
-    </div>
-    <div className="builder-group"><span className="builder-title">Text</span>
+    </Group>
+    <Group title="Paragraphs">
       <Pick label="Paragraphs" k="paragraph" design={design} options={CHOICES.paragraph} themeValue={t.paragraph} set={set}/>
       <Pick label="Scene break" k="sceneBreak" design={design} options={CHOICES.sceneBreak} themeValue={t.sceneBreak} set={set}/>
       <label>Text edges<select aria-label="Text edges" value={design.justify === undefined ? '' : design.justify ? 'justify' : 'left'} onChange={e => change(without({ ...design, justify: e.target.value ? e.target.value === 'justify' : undefined }, 'justify'))}>
         <option value="">Theme · {justifiedDesign({ ...design, justify: undefined }) ? 'Even on both sides' : 'Even on the left'}</option><option value="justify">Even on both sides</option><option value="left">Even on the left</option>
       </select></label>
       {justifiedDesign(design) && <label className="check-label"><input type="checkbox" checked={design.hyphenate !== false} onChange={e => change(without({ ...design, hyphenate: e.target.checked ? undefined : false }, 'hyphenate'))}/>Divide long words at line ends</label>}
-    </div>
-    <div className="builder-group"><span className="builder-title">Page</span>
+    </Group>
+    <Group title="Page numbers and headings">
       <Pick label="Running heads" k="runningHead" design={design} options={CHOICES.runningHead} themeValue="author-title" set={set}/>
       <Pick label="Page numbers" k="pageNumber" design={design} options={CHOICES.pageNumber} themeValue="center" set={set}/>
       <label className="check-label"><input type="checkbox" checked={!!design.largePrint} onChange={e => set('largePrint', e.target.checked || undefined)}/>Large print edition {r.largePrint && <small>· {r.fontSize} pt</small>}</label>
-    </div>
+    </Group>
     {custom && <button className="reset-theme" onClick={() => change({ theme: design.theme, trim: design.trim, fontSize: design.fontSize, lineHeight: design.lineHeight, recto: design.recto })}><RotateCcw size={13}/>Back to {t.name} defaults</button>}
   </div>;
 }

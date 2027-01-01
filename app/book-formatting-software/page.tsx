@@ -12,7 +12,7 @@ export default function Page(){
  <Link href="/">BookSane</Link>
  <h1>A free alternative to Atticus and Vellum</h1>
  <p>Compare BookSane, Atticus and Vellum for book formatting. Check prices, computer requirements and export options before choosing a tool.</p>
- <Link className="guideStart" href="/compare">Try BookSane for free →</Link>
+ <Link className="guideStart" href="/format">Try BookSane for free →</Link>
  <img src="/site/home/editor.webp" width="1800" height="1125" alt="BookSane write view"/>
  <h2>What do you need to publish?</h2>
 <p>If your goal is to take a Word manuscript to a paperback PDF and an EPUB, you can try that workflow in BookSane without a subscription or an account.</p>

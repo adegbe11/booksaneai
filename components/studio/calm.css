@@ -1,0 +1,160 @@
+/* The calm editor: one bar, no boxes inside boxes, everything else one press away. Loaded last. */
+.booksane-studio.premium.premium.premium :is(input:not([type=checkbox]):not([type=radio]):not(.section-title-input),select,textarea){border:1px solid #cdd9d4!important}
+.booksane-studio.premium.premium.premium :is(input:not([type=checkbox]):not([type=radio]):not(.section-title-input),select,textarea):focus{border-color:var(--green)!important}
+.booksane-studio.premium.premium.premium .lib-search input,.booksane-studio.premium.premium.premium .folioTools input{border:0!important}
+.booksane-studio.premium.premium.premium .icon-button{width:42px;height:42px;padding:0;border:0;border-radius:11px;display:grid;place-items:center;color:var(--ink);background:none}
+.booksane-studio.premium.premium.premium .icon-button:hover{background:#eef2f0}
+
+/* Top bar */
+.booksane-studio.premium.premium.premium .workspace-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;padding:0 20px 0 14px;background:#fff}
+.booksane-studio.premium.premium.premium .header-book{justify-self:start;max-width:100%;padding:7px 10px;border:0;border-radius:11px;background:none;color:inherit;text-align:left}
+.booksane-studio.premium.premium.premium .header-book:hover{background:#eef2f0}
+.booksane-studio.premium.premium.premium .header-book strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.35 SiteSans,sans-serif}
+.booksane-studio.premium.premium.premium .header-book .save-label{margin:1px 0 0;font-size:12.5px;white-space:nowrap}
+.booksane-studio.premium.premium.premium .workspace-modes{margin:0}
+.booksane-studio.premium.premium.premium .workspace-modes button{font-size:14px;padding:8px 16px}
+.booksane-studio.premium.premium.premium .header-end{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.booksane-studio.premium.premium.premium .export-trigger{white-space:nowrap}
+
+/* Chapters */
+.booksane-studio.premium.premium.premium .book-navigator{background:#fff;padding:20px 12px 16px}
+.booksane-studio.premium.premium.premium .section-group{margin-bottom:18px}
+.booksane-studio.premium.premium.premium .group-label{padding:0 2px 2px 10px;font:600 13px SiteSans,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
+.booksane-studio.premium.premium.premium .section-row{position:relative;display:flex;align-items:center;border-radius:10px}
+.booksane-studio.premium.premium.premium .section-row:hover{background:#f3f6f4}
+.booksane-studio.premium.premium.premium .section-row.is-on{background:var(--mint)}
+.booksane-studio.premium.premium.premium .section-row .section-item{flex:1;min-width:0;min-height:42px;margin:0;padding:9px 34px 9px 10px;border:0;background:none;font:400 14.5px/1.36 SiteSans,sans-serif}
+.booksane-studio.premium.premium.premium .section-row.is-on .section-item{font-weight:600}
+.booksane-studio.premium.premium.premium .section-row .section-item small{font-weight:400;font-size:12.5px}
+.booksane-studio.premium.premium.premium .section-item .grip{position:absolute;left:-4px;margin:0}
+.booksane-studio.premium.premium.premium .section-more{position:absolute;right:2px;width:30px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--green);opacity:0}
+.booksane-studio.premium.premium.premium .section-row:is(:hover,:focus-within,.is-on) .section-more,.booksane-studio.premium.premium.premium .section-more[aria-expanded=true]{opacity:1}
+.booksane-studio.premium.premium.premium .section-more:hover{background:#fff}
+.booksane-studio.premium.premium.premium .navigator-bottom{padding:14px 10px 0;border:0}
+.booksane-studio.premium.premium.premium .navigator-bottom>span{font:600 14px SiteSans,sans-serif;letter-spacing:0;color:var(--muted)}
+.booksane-studio.premium.premium.premium .navigator-bottom>span small{margin-left:4px;font-size:14px}
+
+/* Writing */
+.booksane-studio.premium.premium.premium .studio-canvas{background:#fff}
+.booksane-studio.premium.premium.premium .writing-toolbar{position:relative;justify-content:center;gap:8px;height:54px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:#fff}
+.booksane-studio.premium.premium.premium .writing-toolbar select{max-width:none;min-width:132px;border-color:transparent!important;background:#f3f6f4!important;padding:0 10px}
+.booksane-studio.premium.premium.premium .writing-toolbar .undo-pair{display:flex}
+.booksane-studio.premium.premium.premium .writing-toolbar .bar-end{position:absolute;right:12px;display:flex}
+.booksane-studio.premium.premium.premium .writing-toolbar :is(.undo-pair,.bar-end,.touch-marks) button{display:grid;place-items:center;width:38px;height:36px;padding:0;border:0;border-radius:9px;background:none;color:var(--ink)}
+.booksane-studio.premium.premium.premium .writing-toolbar :is(.undo-pair,.bar-end,.touch-marks) button:hover:enabled{background:var(--mint)}
+.booksane-studio.premium.premium.premium .writing-toolbar .touch-marks button.active{background:var(--green);color:#fff}
+.booksane-studio.premium.premium.premium .writing-toolbar .touch-marks{display:none}
+.booksane-studio.premium.premium.premium .manuscript-sheet{border:0;background:#fff}
+.booksane-studio.premium.premium.premium .manuscript-sheet .eyebrow{letter-spacing:.06em;font-size:12.5px}
+.booksane-studio.premium.premium.premium .selection-bar{position:fixed;z-index:60;translate:-50%;display:flex;gap:2px;padding:4px;border-radius:13px;background:#17302a;box-shadow:0 10px 28px #0b2a2240;animation:calm-in .14s}
+.booksane-studio.premium.premium.premium .selection-bar button{display:grid;place-items:center;width:40px;height:38px;border:0;border-radius:10px;background:none;color:#fff}
+.booksane-studio.premium.premium.premium .selection-bar button:is(:hover,[aria-pressed=true]){background:#ffffff26}
+@keyframes calm-in{from{opacity:0;transform:translateY(4px)}}
+
+/* Only your words */
+.booksane-studio.premium.premium.premium.is-focus :is(.workspace-header,.book-navigator,.studio-inspector,.writing-toolbar,.context-guide){display:none}
+.booksane-studio.premium.premium.premium.is-focus .workspace-body{display:block;height:100dvh;min-height:0}
+.booksane-studio.premium.premium.premium.is-focus .studio-canvas{height:100%}
+.booksane-studio.premium.premium.premium.is-focus .manuscript-scroll{padding-top:7vh}
+.booksane-studio.premium.premium.premium .focus-exit{position:fixed;top:18px;right:22px;z-index:20;min-height:40px;padding:0 16px;border:0;border-radius:11px;background:#f0f3f1;color:var(--green);font:600 14px SiteSans,sans-serif;opacity:.6}
+.booksane-studio.premium.premium.premium .focus-exit:is(:hover,:focus-visible){opacity:1}
+
+/* The page */
+.booksane-studio.premium.premium.premium .proofShelf:not(.expanded){height:100%;justify-content:center;background:#f3f6f4;padding:16px 22px 20px}
+.booksane-studio.premium.premium.premium .proofShelf:not(.expanded) .proofTop{justify-content:flex-end;max-width:none}
+.booksane-studio.premium.premium.premium .proofShelf:not(.expanded) .proofStage{flex:1;height:auto;min-height:260px;max-height:660px}
+.booksane-studio.premium.premium.premium .proofTurns{font-size:14px}
+.booksane-studio.premium.premium.premium .proofTurns button,.booksane-studio.premium.premium.premium .proofTop>button{width:40px;height:40px;padding:0}
+.booksane-studio.premium.premium.premium .proofShelf .proofTurns>button:nth-child(2){width:auto;padding:0 14px}
+.booksane-studio.premium.premium.premium .proofMore{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}
+.booksane-studio.premium.premium.premium .proofShelf.expanded button{font-size:13.5px}
+.booksane-studio.premium.premium.premium .panel-head{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px 24px;background:#fff}
+.booksane-studio.premium.premium.premium .panel-head h2{margin:0;font:600 19px/1.3 SiteSans,sans-serif;letter-spacing:-.015em}
+.booksane-studio.premium.premium.premium .studio-inspector{background:#fff}
+.booksane-studio.premium.premium.premium .inspector-content{padding:6px 24px 32px}
+.booksane-studio.premium.premium.premium .inspector-content label{font-size:14px}
+.booksane-studio.premium.premium.premium .inspector-content :is(.inspector-description,.finding,.review-note p,.secondary){font-size:14px}
+.booksane-studio.premium.premium.premium .finding{align-items:center}
+.booksane-studio.premium.premium.premium .finding .finding-dot{margin:0}
+
+/* Design, cover and store */
+.booksane-studio.premium.premium.premium :is(.ds-themes,.ds-custom){background:#fff}
+.booksane-studio.premium.premium.premium .ds-head h2{margin:0;font:600 20px/1.3 SiteSans,sans-serif;letter-spacing:-.015em}
+.booksane-studio.premium.premium.premium .ds-custom{gap:16px}
+.booksane-studio.premium.premium.premium .ds-custom label{font-size:14px;font-weight:400;color:#3f524c}
+.booksane-studio.premium.premium.premium .ds-custom :is(select,input:not([type=checkbox]):not([type=radio])){height:42px;font-size:14.5px;color:var(--ink)}
+.booksane-studio.premium.premium.premium .ds-custom .builder-title{font:600 14px SiteSans,sans-serif;letter-spacing:0;text-transform:none}
+.booksane-studio.premium.premium.premium .design-builder{gap:0;margin:0}
+.booksane-studio.premium.premium.premium .design-builder>.design-numbers{margin-bottom:14px}
+.booksane-studio.premium.premium.premium .design-group{border-top:1px solid var(--line)}
+.booksane-studio.premium.premium.premium .ds-custom>.design-group{margin-top:-16px;border-bottom:1px solid var(--line)}
+.booksane-studio.premium.premium.premium .ds-custom>.back-wrap{margin-top:0}
+.booksane-studio.premium.premium.premium .design-group summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;font:600 14.5px SiteSans,sans-serif}
+.booksane-studio.premium.premium.premium .design-group summary::-webkit-details-marker{display:none}
+.booksane-studio.premium.premium.premium .design-group summary small{margin-left:auto;font-weight:400;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.booksane-studio.premium.premium.premium .design-group summary svg{flex:none;color:var(--muted);transition:transform .2s}
+.booksane-studio.premium.premium.premium .design-group summary svg:nth-child(1){margin-left:auto}
+.booksane-studio.premium.premium.premium .design-group[open] summary svg{transform:rotate(180deg)}
+.booksane-studio.premium.premium.premium .design-group summary:focus-visible{outline:2px solid #22826b;outline-offset:-2px;border-radius:8px}
+.booksane-studio.premium.premium.premium .design-group>div{display:flex;flex-direction:column;gap:14px;padding:2px 0 20px}
+.booksane-studio.premium.premium.premium .design-group .cover-card{padding:0;border:0;box-shadow:none}
+.booksane-studio.premium.premium.premium .theme-card,.booksane-studio.premium.premium.premium .cover-style{border-color:transparent;box-shadow:none;background:none}
+.booksane-studio.premium.premium.premium .theme-card:hover,.booksane-studio.premium.premium.premium .cover-style:hover{background:#f3f6f4;border-color:transparent}
+.booksane-studio.premium.premium.premium .theme-card.selected,.booksane-studio.premium.premium.premium .cover-style.on{background:#edf8f3;border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.booksane-studio.premium.premium.premium .theme-card .theme-name{font-weight:600;font-size:14px}
+.booksane-studio.premium.premium.premium .theme-genre{font-size:12.5px}
+.booksane-studio.premium.premium.premium .cover-style{font-weight:400;font-size:14px}
+.booksane-studio.premium.premium.premium .cover-style.on{font-weight:600}
+.booksane-studio.premium.premium.premium .ds-status{font-weight:400;font-size:13.5px}
+.booksane-studio.premium.premium.premium .store-studio{background:#f6f8f7}
+.booksane-studio.premium.premium.premium .store-card{border-color:transparent;padding:24px}
+.booksane-studio.premium.premium.premium .store-card h3{font-weight:600}
+.booksane-studio.premium.premium.premium .store-preview{border-style:solid}
+.booksane-studio.premium.premium.premium .keyword-box::before{display:none}
+.booksane-studio.premium.premium.premium .keyword-box input{height:44px;font-size:14.5px}
+.booksane-studio.premium.premium.premium .keyword-problem{margin-left:2px;font-size:13px}
+.booksane-studio.premium.premium.premium .keyword-ideas{border:0}
+.booksane-studio.premium.premium.premium .desc-toolbar{border-bottom-style:solid;background:#fff}
+.booksane-studio.premium.premium.premium .desc-editor{border:1px solid #cdd9d4}
+
+@media(pointer:coarse){.booksane-studio.premium.premium.premium .section-more{opacity:1;width:44px;height:44px;min-height:44px}.booksane-studio.premium.premium.premium .section-row .section-item{padding-right:46px}}
+@media(max-width:900px),(pointer:coarse){.booksane-studio.premium.premium.premium .selection-bar{display:none}.booksane-studio.premium.premium.premium .writing-toolbar .touch-marks{display:flex}.booksane-studio.premium.premium.premium .writing-toolbar :is(.undo-pair,.bar-end,.touch-marks) button{width:44px;height:44px}}
+@media(max-width:900px){
+ .booksane-studio.premium.premium.premium .workspace-body:not(.design){height:calc(100dvh - 72px);min-height:0}
+ .booksane-studio.premium.premium.premium :is(.studio-canvas,.book-navigator){height:100%;min-height:0}
+ .booksane-studio.premium.premium.premium .studio-inspector{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;overflow:auto;border:0;animation:calm-in .2s}
+ .booksane-studio.premium.premium.premium .studio-inspector>.inspector-content{width:100%}
+ .booksane-studio.premium.premium.premium .proofShelf:not(.expanded){flex:1;height:auto}
+ .booksane-studio.premium.premium.premium .workspace-modes button svg{display:none}
+ .booksane-studio.premium.premium.premium .workspace-modes button{padding:8px 11px}
+ .booksane-studio.premium.premium.premium .writing-toolbar .bar-end{position:static;margin-left:auto}
+}
+@media(max-width:650px){
+ .booksane-studio.premium.premium.premium .workspace-header{display:flex;gap:2px;padding:0 6px}
+ .booksane-studio.premium.premium.premium .header-book{display:none}
+ .booksane-studio.premium.premium.premium .workspace-modes{flex:1;padding:3px}
+ .booksane-studio.premium.premium.premium .workspace-modes button{padding:0 2px;font-size:13.5px}
+ .booksane-studio.premium.premium.premium .header-end{gap:2px}
+ .booksane-studio.premium.premium.premium .workspace-body:not(.design){display:flex;flex-direction:column;height:calc(100dvh - 64px)}
+ .booksane-studio.premium.premium.premium .book-navigator{flex:none;height:auto;padding:8px 10px;border:0}
+ .booksane-studio.premium.premium.premium .phone-add{width:46px}
+ .booksane-studio.premium.premium.premium .studio-canvas{flex:1}
+ .booksane-studio.premium.premium.premium .writing-toolbar{height:54px;gap:6px;padding:0 10px;border-top:1px solid var(--line)}
+ .booksane-studio.premium.premium.premium .writing-toolbar>select{min-width:0;max-width:112px}
+ .booksane-studio.premium.premium.premium .manuscript-scroll{padding:0 10px 40px}
+ .booksane-studio.premium.premium.premium .manuscript-sheet{padding-top:26px}
+}
+@media(prefers-reduced-motion:reduce){.booksane-studio.premium.premium.premium :is(.selection-bar,.studio-inspector){animation:none}}
+
+/* Finishing touches */
+.booksane-studio.premium.premium.premium .folioTools label input[aria-label]:not([type=checkbox]){border:0!important;border-radius:0!important;background:none!important}
+.booksane-studio.premium.premium.premium .writing-toolbar select[aria-label]:not(.x){border-color:transparent!important;background-color:#f3f6f4!important}
+.booksane-studio.premium.premium.premium .cover-studio .ds-custom>.design-group{margin-top:0}
+.booksane-studio.premium.premium.premium .inspector-content>.secondary{display:flex;width:100%;margin-top:10px}
+.booksane-studio.premium.premium.premium :is(.checks-good,.review-note strong){font-size:14px;font-weight:600;color:var(--green)}
+.booksane-studio.premium.premium.premium .review-note{padding:0;border:0;background:none}
+@media(max-width:650px){.booksane-studio.premium.premium.premium .writing-toolbar>select{max-width:126px}}
+.booksane-studio.premium.premium.premium :is(.export-review,.export-review strong,.backup-button){color:var(--green)}
+.booksane-studio.premium.premium.premium .export-review :is(strong,p){font-size:14px}
+.booksane-studio.premium.premium.premium .export-review p{color:#3f524c}
+.booksane-studio.premium.premium.premium .small-note{font-size:13px!important;color:var(--muted)!important}

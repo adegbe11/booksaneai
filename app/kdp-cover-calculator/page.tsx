@@ -17,7 +17,7 @@ export default function Page(){
  <p>Add the back cover, the spine and the front cover, then add 0.125 inches of bleed on every outside edge. Bleed is the extra colour that gets trimmed away.</p>
  <h2>Can I put text on the spine?</h2>
  <p>Amazon KDP needs at least 79 pages before you can print text on the spine.</p>
- <p>Your page count comes from your finished interior, so <Link href="/compare">format your book</Link> first. Always check the final size against <a href="https://kdp.amazon.com/cover-calculator">Amazon’s own cover calculator</a> before you order.</p>
+ <p>Your page count comes from your finished interior, so <Link href="/format">format your book</Link> first. Always check the final size against <a href="https://kdp.amazon.com/cover-calculator">Amazon’s own cover calculator</a> before you order.</p>
  <Link className="guideStart" href="/editor">Design my book cover →</Link>
  </main><SiteFooter/></>;
 }

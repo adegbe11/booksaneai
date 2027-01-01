@@ -29,7 +29,7 @@ export default function Opening(){
  return <section ref={root} className="fin op">
  <div className="op-words"><h1>Free book formatting software</h1>
  <p>Format your book online. Bring a Word file, then download a PDF for print and an EPUB ebook.</p></div>
- <div className="op-desk">{LOOSE.map(n => <img key={n} className={'op-sheet is-'+n} src={`/site/finale/${n}.webp`} alt="" draggable={false}/>)}<ClothBook book={book} examples/></div>
- <Link className="start" href="/compare">Format my book <ArrowRight size={18}/></Link>
+ <div className="op-desk">{LOOSE.map(n => <img key={n} className={'op-sheet is-'+n} src={`/site/finale/${n}.webp`} alt="" fetchPriority="high" draggable={false}/>)}<ClothBook book={book} examples/></div>
+ <Link className="start" href="/format">Format my book <ArrowRight size={18}/></Link>
  </section>;
 }

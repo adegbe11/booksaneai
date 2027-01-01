@@ -1,5 +1,5 @@
 const prefix='booksane-shell-',name=prefix+build;
-const pages=['/','/editor','/compare','/press','/production'];
+const pages=['/','/editor','/format','/compare','/press','/production'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(name);
  await cache.addAll([...pages,...assets].map(u=>new Request(u,{cache:'reload'})));

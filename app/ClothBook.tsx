@@ -7,7 +7,7 @@ const EXAMPLES = ['Your title','The Still Water','Your title','Nineteen Winters'
 const fit = (text:string) => { const n = text.length, longest = Math.max(0,...text.split(' ').map(w => w.length)); return Math.min(n<=14?.17:n<=26?.142:n<=42?.115:.095,longest>7?1.32/longest:1); };
 
 /** A cloth hardback with a gold title you type straight onto the cover. */
-export default function ClothBook({book,examples=false,children}:{book:Ref<HTMLDivElement>;examples?:boolean;children?:ReactNode}){
+export default function ClothBook({book,examples=false,onEnter,children}:{book:Ref<HTMLDivElement>;examples?:boolean;onEnter?:()=>void;children?:ReactNode}){
  const router = useRouter(), field = useRef<HTMLTextAreaElement>(null);
  const title = useTypedTitle(), waiting = examples&&!title, [example,setHint] = useState(EXAMPLES[0]), hint = waiting?example:EXAMPLES[0];
 
@@ -33,6 +33,6 @@ export default function ClothBook({book,examples=false,children}:{book:Ref<HTMLD
  <div className="fin-cover"><i className="fin-inside"/><i className="fin-board"/><i className="fin-board is-low"/>
  <label className="fin-front" style={{'--fit':fit(title||EXAMPLES.find(e => e.startsWith(hint))||hint).toFixed(4)} as CSSProperties}>
  <span className="fin-title">{!title&&<span className="fin-hint" aria-hidden="true">{hint}<i/></span>}
- <textarea ref={field} aria-label="Your book title" rows={1} maxLength={60} value={title} spellCheck={false} autoComplete="off" enterKeyHint="go" onChange={e => writeTypedTitle(e.target.value.replace(/\s*\n\s*/g,' '))} onKeyDown={e => { if(e.key==='Enter'&&!e.nativeEvent.isComposing){ e.preventDefault(); router.push('/compare'); } }}/></span></label></div>
+ <textarea ref={field} aria-label="Your book title" rows={1} maxLength={60} value={title} spellCheck={false} autoComplete="off" enterKeyHint="go" onChange={e => writeTypedTitle(e.target.value.replace(/\s*\n\s*/g,' '))} onKeyDown={e => { if(e.key==='Enter'&&!e.nativeEvent.isComposing){ e.preventDefault(); if(onEnter)onEnter(); else router.push('/format'); } }}/></span></label></div>
  </div></div>;
 }

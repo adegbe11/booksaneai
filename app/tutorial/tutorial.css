@@ -1,0 +1,48 @@
+/* The tutorial: one column of steps, real screens, and a quiet list that follows along. */
+.edition.tu{background:#fbfaf6;color:#103f35;overflow:visible}
+.edition.tu header{background:none;color:inherit}
+.edition.tu header a:hover{color:var(--green)}
+.tu .library,.tu .start,.tu-file{display:inline-flex;align-items:center;gap:10px}
+.edition.tu .start{min-height:52px;padding:0 26px;border-radius:13px;box-shadow:none;white-space:nowrap}
+.edition.tu .start:hover{transform:none}
+.tu :is(a,button,video):focus-visible{outline:3px solid #bc8036;outline-offset:4px}
+.tu img,.tu video{display:block;width:100%;height:auto;border-radius:16px;background:#eef0ec;box-shadow:0 0 0 1px #103f3514,0 24px 50px -28px #103f3566}
+.tu-top{display:flex;flex-direction:column;align-items:center;width:min(91%,1000px);margin:auto;padding:clamp(36px,7vh,84px) 0 0;text-align:center}
+.edition .tu-top h1{font-weight:500;font-size:clamp(40px,5.4vw,76px)}
+.tu-top>p{max-width:46ch;margin:18px 0 28px;font-size:18px;color:#55645e;text-wrap:balance}
+.tu-act{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 26px}
+.tu-file{min-height:44px;font-size:15px;color:#16594b}
+.tu-file:hover{text-decoration:underline;text-underline-offset:4px}
+.tu-film{position:relative;width:100%;margin-top:clamp(36px,6vh,64px)}
+.tu-film video{aspect-ratio:8/5}
+.edition .tu-film button{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;align-items:center;gap:12px;min-height:60px;padding:0 28px;border-radius:30px;background:#103f35;color:#fff;font-size:16px;white-space:nowrap;cursor:pointer;box-shadow:0 14px 34px -8px #103f3599}
+.edition .tu-film button:hover{background:#0b2f28}
+.tu-body{display:grid;grid-template-columns:250px minmax(0,760px);justify-content:center;gap:clamp(40px,6vw,96px);width:min(91%,1180px);margin:auto;padding-top:clamp(64px,10vh,120px)}
+.edition .tu-nav{display:block;position:sticky;top:40px;align-self:start}
+.tu ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.tu li{counter-increment:s}
+.edition .tu-nav a{display:flex;justify-content:flex-start;align-items:center;gap:12px;min-height:44px;font-size:15px;line-height:1.3;color:#5b6a64}
+.tu-nav a:before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px #103f3530;font-size:13px;line-height:26px;text-align:center}
+.edition .tu-nav a:hover{color:#103f35}
+.edition .tu-nav [aria-current]{color:#103f35;font-weight:600}
+.tu-nav [aria-current]:before{background:var(--green);color:#fff;box-shadow:none}
+.tu-steps{counter-reset:s}
+.tu-steps section{counter-increment:s;scroll-margin-top:40px;padding-bottom:clamp(72px,11vh,130px)}
+.edition .tu-steps h2{font-weight:500;font-size:clamp(30px,3.2vw,44px);line-height:1.1}
+.tu-steps h2:before{content:counter(s);display:block;margin-bottom:8px;font:600 14px/1.4 var(--font-body);letter-spacing:0;color:#8a5d20}
+.tu-steps p{max-width:58ch;margin:14px 0 0;font-size:17px;color:#44544e}
+.tu-steps b{font-weight:600;color:#103f35}
+.tu-steps section>img,.tu-style{margin-top:30px}
+.tu-pages{position:relative;aspect-ratio:4/3}
+.tu-pages img{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+.tu-pages .is-on{opacity:1;z-index:1}
+.tu-names{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.edition .tu-names button{min-height:44px;padding:0 18px;border-radius:12px;font-size:15px;color:#103f35;background:#fff;box-shadow:inset 0 0 0 1px #103f3526;cursor:pointer}
+.edition .tu-names button:hover{box-shadow:inset 0 0 0 1px #103f3566}
+.edition .tu-names [aria-pressed=true]{background:var(--green);color:#fff;box-shadow:none}
+.tu-end{display:flex;flex-direction:column;align-items:center;gap:28px;padding:clamp(20px,4vh,48px) 5% clamp(90px,15vh,170px);text-align:center}
+.edition .tu-end h2{font-weight:500}
+@media(max-width:900px){.tu-body{grid-template-columns:minmax(0,1fr);gap:56px;padding-top:44px}.edition .tu-nav{position:static}.tu-steps section{scroll-margin-top:20px}.tu img,.tu video{border-radius:12px}}
+@media(max-width:600px){.tu-top>p{font-size:17px}.tu-act{flex-direction:column}.edition .tu-film button{min-height:48px;padding:0 20px;font-size:15px}.tu-steps section:not(#chapters)>img{aspect-ratio:1;object-fit:cover}.tu-steps #pages>img{object-position:left}}
+@media(prefers-reduced-motion:no-preference){html:has(.tu){scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){.tu-pages img{transition:none}}
