@@ -11,7 +11,7 @@ export const STYLE_NAMES: Record<CoverStyle, string> = { classic: 'Classic', bol
 export const PALETTES: [string, string, string][] = [
   ['#1f3d2f', '#f4ecd8', '#d9a441'], ['#14161c', '#f2efe8', '#e4572e'], ['#f3ede0', '#1f2a24', '#b5462f'], ['#123a5a', '#f1f5f8', '#7fc3d9'],
   ['#3e1f3a', '#f6e9ef', '#e8a0b4'], ['#f2c14e', '#1d1d1b', '#c0392b'], ['#f6d7d3', '#4a1f2a', '#b23a48'], ['#3b4248', '#f0f0ea', '#c9b37e'],
-  ['#dfeee3', '#1d3b2c', '#2f8a62'], ['#5a1a12', '#fbe9d5', '#f08a4b'],
+  ['#dfeee3', '#1d3b2c', '#2f8a62'], ['#5a1a12', '#fbe9d5', '#f08a4b'], ['#752438','#fff3dc','#e4c384'],
 ];
 export const COVER_FONTS: FontId[] = ['playfair-display', 'cormorant-garamond', 'libre-baskerville', 'eb-garamond', 'cinzel', 'oswald', 'montserrat', 'josefin-sans', 'raleway', 'lora', 'great-vibes'];
 export type Printer = 'kdp' | 'ingram';
@@ -20,11 +20,12 @@ export const PRINTERS: Record<Printer, { name: string; spineText: number }> = { 
 export interface CoverSettings {
   mode: 'design' | 'upload';
   style: CoverStyle; palette: number; font: FontId;
+  wrapArt?: string; wrapText?: string; wrapName?: string; wrapPanel?: 'front'|'back'; wrapInk?: 'white'|'black'|'gold'; wrapPosition?: 'top'|'middle'|'bottom'; spineLabel?:string; spineName?:string;
   photo?: string; image?: string; border?: boolean;
   blurb?: string; bio?: string; authorPhoto?: string; isbn?: string; printer?: Printer;
   thumb?: string;
 }
-export function defaultCover(): CoverSettings { return { mode: 'design', style: 'classic', palette: 0, font: 'playfair-display' }; }
+export function defaultCover(binding?:StudioProject['binding']): CoverSettings { return { mode: 'design', style: 'classic', palette: binding ? ({Emerald:0,Burgundy:10,Midnight:3,Ivory:2,Charcoal:7})[binding] ?? 0 : 0, font: 'playfair-display' }; }
 
 export interface CoverWords { title: string; subtitle: string; author: string; series?: string }
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -39,6 +40,8 @@ export function validCover(c: unknown): boolean {
   const str = (s: unknown, max: number) => s === undefined || (typeof s === 'string' && s.length <= max);
   return ['design', 'upload'].includes(v.mode) && COVER_STYLES.includes(v.style) && Number.isInteger(v.palette) && v.palette >= 0 && v.palette < PALETTES.length
     && v.font in FONTS && img(v.photo) && img(v.image) && img(v.authorPhoto) && img(v.thumb) && (v.border === undefined || typeof v.border === 'boolean')
+    && img(v.wrapArt) && str(v.wrapText,100) && str(v.wrapName,60) && str(v.spineLabel,100) && str(v.spineName,60)
+    && [undefined,'front','back'].includes(v.wrapPanel) && [undefined,'top','middle','bottom'].includes(v.wrapPosition) && [undefined,'black','white','gold'].includes(v.wrapInk)
     && str(v.blurb, 3000) && str(v.bio, 1200) && str(v.isbn, 20) && (v.printer === undefined || v.printer in PRINTERS);
 }
 
@@ -323,7 +326,7 @@ export function wrapGeometry(trim: TrimId, pages: number, paper: 'white' | 'crea
   return { trimW: w, trimH: h, spine, width, height, pages: count, spineText: count >= PRINTERS[printer].spineText, back, front, spineRect, barcode };
 }
 
-export interface WrapInput extends FrontInput { authorPhoto?: Img; guides?: boolean }
+export interface WrapInput extends FrontInput { wrapArt?:Img; authorPhoto?: Img; guides?: boolean }
 
 /** Draws the full wrap at `dpi` pixels per inch. The canvas must be geometry.width × geometry.height inches. */
 export function drawWrap(ctx: Ctx, g: WrapGeometry, dpi: number, input: WrapInput) {
@@ -331,26 +334,31 @@ export function drawWrap(ctx: Ctx, g: WrapGeometry, dpi: number, input: WrapInpu
   const { words, settings } = input;
   const colours = wrapColours(settings, input.upload);
   ctx.fillStyle = colours.bg; ctx.fillRect(0, 0, g.width * dpi, g.height * dpi);
+  if(input.wrapArt){
+    cover(ctx,input.wrapArt,{x:0,y:0,w:g.width*dpi,h:g.height*dpi});
+  }else{
   // front, painted into its bleed
   const front = px(g.front);
   drawFront(ctx, front, { x: front.x, y: 0, w: front.w + BLEED * dpi, h: g.height * dpi }, input);
+  }
   // spine
   const spine = px(g.spineRect);
-  if (g.spineText) {
+  if (g.spineText && spine.w>0.125*dpi && (!input.wrapArt||settings.spineLabel||settings.spineName)) {
     const room = spine.w - 0.0625 * 2 * dpi;
     const size = Math.min(room * 0.62, 0.3 * dpi);
     ctx.save(); ctx.translate(spine.x + spine.w / 2, spine.y + spine.h / 2); ctx.rotate(Math.PI / 2);
     const font = settings.mode === 'design' ? settings.font : 'eb-garamond';
     const sfont = FONTS[font].kind === 'script' ? 'cormorant-garamond' : font;
-    ctx.fillStyle = colours.ink; ctx.textBaseline = 'middle';
+    ctx.fillStyle = input.wrapArt?(settings.wrapInk==='black'?'#161411':settings.wrapInk==='gold'?'#f4d395':'#fff'):colours.ink; ctx.textBaseline = 'middle';
     const len = spine.h - SAFE * 2 * dpi;
     ctx.font = fontString(sfont, size, weightFor(sfont, true));
-    const t = fit(ctx, words.title, s => fontString(sfont, s, weightFor(sfont, true)), { w: len * 0.6, h: size * 1.2 }, size, size * 0.4, 1);
+    const t = fit(ctx, settings.spineLabel?.trim() || (input.wrapArt?"":words.title), s => fontString(sfont, s, weightFor(sfont, true)), { w: len * 0.6, h: size * 1.2 }, size, size * 0.4, 1);
     ctx.font = fontString(sfont, t.size, weightFor(sfont, true)); ctx.textAlign = 'left'; ctx.fillText(t.lines.join(' '), -len / 2, 0);
-    const a = fit(ctx, words.author || '', s => fontString(sfont, s, 400), { w: len * 0.34, h: size }, size * 0.8, size * 0.35, 1);
+    const a = fit(ctx, settings.spineName?.trim() || (input.wrapArt?'':words.author) || '', s => fontString(sfont, s, 400), { w: len * 0.34, h: size }, size * 0.8, size * 0.35, 1);
     ctx.font = fontString(sfont, a.size, 400); ctx.textAlign = 'right'; ctx.fillText(a.lines.join(' '), len / 2, 0);
     ctx.restore();
   }
+  if(!input.wrapArt){
   // back
   const back = px(g.back);
   const pad = SAFE * dpi + 0.15 * dpi;
@@ -384,6 +392,29 @@ export function drawWrap(ctx: Ctx, g: WrapGeometry, dpi: number, input: WrapInpu
     const t = fit(ctx, settings.bio.trim(), s => fontString(bodyFont, s, 400, FONTS[bodyFont].variants.includes('400-italic')), { w: inner.x + inner.w - bx, h: 1.2 * dpi }, 0.13 * dpi, 0.085 * dpi, 8, 1.4);
     ctx.fillStyle = colours.ink; ctx.font = fontString(bodyFont, t.size, 400, FONTS[bodyFont].variants.includes('400-italic'));
     lines(ctx, t, bx, top, 'left');
+  }
+  }
+  if(settings.wrapText?.trim()||settings.wrapName?.trim()){
+    const backPanel=settings.wrapPanel==='back';
+    const panel=px(backPanel?g.back:g.front);
+    const top=panel.y+0.42*dpi, bottom=backPanel?(g.barcode.y-.35)*dpi:panel.y+panel.h-.42*dpi;
+    const center=panel.x+panel.w/2;
+    const height=1.1*dpi;
+    const y=settings.wrapPosition==='bottom'?bottom-height:settings.wrapPosition==='middle'?(top+bottom-height)/2:top;
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillStyle=settings.wrapInk==='black'?'#161411':settings.wrapInk==='gold'?'#f4d395':'#ffffff';
+    const w=panel.w-.84*dpi;
+    const label=settings.wrapText?.trim();
+    if(label){
+      const t=fit(ctx,label,size=>fontString(settings.font,size,weightFor(settings.font,true)),{w,h:.68*dpi},.30*dpi,.10*dpi,2);
+      ctx.font=fontString(settings.font,t.size,weightFor(settings.font,true));
+      t.lines.forEach((line,i)=>ctx.fillText(line,center,y+i*t.size*1.1,w));
+    }
+    if(settings.wrapName?.trim()){
+      ctx.font=fontString('eb-garamond',.215*dpi);
+      ctx.fillText(settings.wrapName.trim(),center,y+(label?0.75:0)*dpi,w);
+    }
+    ctx.restore();
   }
   // barcode
   const bc = px(g.barcode);
@@ -510,10 +541,10 @@ export async function loadCoverFonts(ids: FontId[] = [...COVER_FONTS, 'eb-garamo
   await Promise.all(ids.flatMap(id => [document.fonts.load(fontString(id, 40, 400)), document.fonts.load(fontString(id, 40, weightFor(id, true)))]).map(p => p.catch(() => undefined)));
 }
 
-export interface CoverImages { photo?: HTMLImageElement; upload?: HTMLImageElement; authorPhoto?: HTMLImageElement }
+export interface CoverImages { wrapArt?:HTMLImageElement; photo?: HTMLImageElement; upload?: HTMLImageElement; authorPhoto?: HTMLImageElement }
 export async function coverImages(s: CoverSettings): Promise<CoverImages> {
   const [photo, upload, authorPhoto] = await Promise.all([s.photo, s.mode === 'upload' ? s.image : undefined, s.authorPhoto].map(src => (src ? loadImage(src).catch(() => undefined) : undefined)));
-  return { photo, upload, authorPhoto };
+  return { photo, upload, authorPhoto, wrapArt:s.wrapArt?await loadImage(s.wrapArt):undefined };
 }
 
 /** The ebook front cover: 1600 × 2560 for a designed cover, the upload's own shape (long side 2560 at most) otherwise. */
@@ -593,6 +624,6 @@ export function coverWords(p: StudioProject): CoverWords {
 export async function ebookCoverBase64(p: StudioProject): Promise<string | undefined> {
   if (!p.cover) return undefined;
   await loadCoverFonts();
-  const c = ebookCanvas(coverWords(p), p.cover, await coverImages(p.cover));
+  const c = ebookCanvas(coverWords(p), p.cover, await coverImages({...p.cover,wrapArt:undefined}));
   return c.toDataURL('image/jpeg', 0.92).split(',')[1];
 }

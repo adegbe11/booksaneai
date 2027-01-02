@@ -1,0 +1,22 @@
+.edition.fm.has-books{--mb:clamp(266px,34vw,440px)}
+.edition.fm:not(.is-reading){background:radial-gradient(ellipse at 38% 25%,#fffef9,#f6f3eb 76%,#eee9df)}
+.edition.fm .paper-desk{--h:clamp(254px,min(44svh,66vw),510px);padding:32px 16px}
+.paper-desk .fin-front{background-color:#134c41;box-shadow:inset 1px 1px 2px #fff5,inset -2px -2px 3px #001c1aab,1px 2px 3px #0006}
+.paper-desk .fin-front:before{background:linear-gradient(112deg,#af8644,#ffe5a7 36%,#b99051 62%,#ffe4a0);mask:url('/site/finale/engraving.svg') center 79%/100% auto no-repeat;inset:5% 6% 5% 12%;border:none;outline:0;filter:drop-shadow(0 1px 1px #0007)}
+.paper-desk .fin-front:after{inset:5% 6% 5% 12%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6%;border:1px solid #e6c380b0;outline:1px solid #fae3aa65;outline-offset:3px;pointer-events:none}
+.paper-desk .fin-front{background-image:linear-gradient(110deg,#fff1,transparent 58%,#0002),url(/site/finale/cloth.webp);background-blend-mode:normal,luminosity}
+.paper-desk .fin-book{--ry:-22deg;--rx:6deg;--t:calc(var(--h)*.132)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.paper-desk .fin-book:hover{--ry:-14deg;--rx:3deg}}
+.paper-desk .fin-edge.is-side b{background:linear-gradient(#b2a28844,transparent 30%,#7d582920),repeating-linear-gradient(90deg,#ebdec1 0 1px,#fffae9 1px 2px,#d2bf98 2px 3px)}
+.paper-desk .fin-shade{opacity:.27;filter:blur(19px);background:#352210}
+.paper-desk .folio:before{inset:97% -12% -3% 3%;filter:blur(8px)}
+.paper-copy{display:grid;justify-items:center;position:relative}
+.edition.fm .paper-copy h1{font-size:clamp(40px,4vw,60px);margin-top:clamp(34px,5svh,54px)}
+.edition.fm .paper-desk .paper-copy h1 em{color:#176757;background:none;-webkit-text-fill-color:currentColor;font-style:italic}
+.paper-copy .fm-intro{line-height:1.5;font-family:inherit;font-size:15px;margin-bottom:20px}
+
+
+
+
+
+@media(max-width:760px){.edition.fm.has-books{--mb:0px}.edition.fm .paper-desk{--h:min(36svh,72vw);padding-top:18px}.edition.fm .paper-copy h1{font-size:36px}.paper-copy .fm-intro{max-width:32ch}}

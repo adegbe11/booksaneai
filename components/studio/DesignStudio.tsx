@@ -1,5 +1,8 @@
 'use client';
 
+import {paperCss} from '@/lib/studio/paper';
+import {formattedDocument} from '@/lib/studio/autoformat';
+import {recall,remember} from '@/lib/studio/bookmark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Columns2, Smartphone } from 'lucide-react';
 import { documentHtml, escape, type StudioProject } from '@/lib/studio/model';
@@ -22,12 +25,12 @@ export function spreadHtml(project: StudioProject, chapterId: string, single = f
   const previous = index > 0 ? project.sections[index - 1] : null;
   const chapterNo = project.sections.slice(0, index + 1).filter(s => s.kind === 'chapter' && !unnumberedHeading(s.title)).length;
   const label = section?.kind === 'chapter' && !numberedHeading(section.title) && !unnumberedHeading(section.title) ? chapterLabel(d.label, chapterNo) : '';
-  const right = section ? `<section class="book-section ${section.kind}"><header class="section-head">${label ? `<div class="section-label">${label}</div>` : ''}<h1>${escape(section.title)}</h1></header>${section.kind === 'chapter' ? chapterOpening(documentHtml(section.document), d) : documentHtml(section.document)}</section>` : '';
+  const right = section ? `<section class="book-section ${section.kind}"><header class="section-head">${label ? `<div class="section-label">${label}</div>` : ''}<h1>${escape(section.title)}</h1></header>${section.kind === 'chapter' ? chapterOpening(documentHtml(formattedDocument(section,project.design)), d) : documentHtml(formattedDocument(section,project.design))}</section>` : '';
   const opener = `<div class="opener"><b>${escape(project.title)}</b>${project.author ? `<span>${escape(project.author)}</span>` : ''}</div>`;
   // Facing a first chapter, show the title page rather than a lonely dedication.
-  const left = previous?.kind === 'chapter' ? `<section class="book-section ${previous.kind} tail">${documentHtml(previous.document)}</section>` : '';
+  const left = previous?.kind === 'chapter' ? `<section class="book-section ${previous.kind} tail">${documentHtml(formattedDocument(previous,project.design))}</section>` : '';
   const head = d.runningHead === 'none' ? ['', ''] : d.runningHead === 'title-chapter' ? [project.title, section?.title || ''] : [project.author, project.title];
-  return `<!doctype html><html lang="${escape(project.language)}"><head><meta charset="utf-8"><style>${publicationCss(project)}
+  return `<!doctype html><html lang="${escape(project.language)}"><head><meta charset="utf-8"><style>${publicationCss(project)}${paperCss(project.design,true)}
   ${justified(project) ? '.book-section>p:not(.scene-break){text-align:justify}' : ''}
   html,body{margin:0;height:100%;background:transparent;overflow:hidden}
   .stage{position:fixed;inset:0;overflow:hidden;container-type:size}
@@ -56,7 +59,7 @@ interface Laid { doc: Document; pages: HTMLElement[]; starts: Map<number, number
 const SPREAD_CSS = 'html,body{overflow:hidden!important;background:transparent!important;margin:0!important}.pagedjs_pages{display:block!important;padding:0!important}.pagedjs_page{position:absolute!important;top:0;left:0;margin:0!important;transform-origin:top left;visibility:hidden;box-shadow:none!important}.pagedjs_page.bk-l{visibility:visible;background:linear-gradient(90deg,#fff 90%,#efefec)!important}.pagedjs_page.bk-r{visibility:visible;background:linear-gradient(90deg,#eaeae6,#fff 8%)!important}';
 
 export default function DesignStudio({ project, change, selectedId, select }: { project: StudioProject; change: (fn: (p: StudioProject) => StudioProject) => void; selectedId: string; select: (id: string) => void }) {
-  const [view, setView] = useState<View>('spread');
+  const [view, setView] = useState<View>(()=>recall(project.id).view||'spread');
   const [pages, setPages] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
   const [device, setDevice] = useState<Device>('iphone');
@@ -75,7 +78,9 @@ export default function DesignStudio({ project, change, selectedId, select }: { 
   const last = Math.floor(count / 2);
   const spread = Math.max(0, Math.min(last, opening + turned));
   const shown = [spread * 2 - 1, spread * 2].filter(i => i >= 0 && i < count);
-  useEffect(() => setTurned(0), [current]);
+  useEffect(()=>setTurned(recall(project.id+':spread:'+current).turned||0),[project.id,current]);
+  useEffect(()=>remember(project.id,{view}),[project.id,view]);
+  const turnTo=(n:number)=>{remember(project.id+':spread:'+current,{turned:n});setTurned(n)};
   function onLayout(doc: Document) {
     const pages = [...doc.querySelectorAll<HTMLElement>('.pagedjs_page')];
     const starts = new Map<number, number>();
@@ -110,7 +115,7 @@ export default function DesignStudio({ project, change, selectedId, select }: { 
   return <div className="design-studio">
     <aside className="ds-themes" aria-label="Themes">
       <div className="ds-head"><h2>Choose a style</h2></div>
-      <ThemeGallery design={project.design} select={theme => setDesign({ ...project.design, theme })}/>
+      <ThemeGallery design={project.design} change={setDesign}/>
     </aside>
     <main className="ds-stage">
       <div className="ds-toolbar">
@@ -132,13 +137,13 @@ export default function DesignStudio({ project, change, selectedId, select }: { 
         <MeasuredPages delay={120} project={project} sectionId={current} title={view === 'spread' && ready ? 'Book spread' : undefined} hidden={view === 'ebook' || (view === 'spread' && !ready)} onLayout={onLayout} onPages={(n, e) => { setPages(n); setFailed(e); }}/>
       </div>
       {view === 'spread' && chapters.length > 0 && <div className="ds-pager">
-        <button aria-label="Previous pages" disabled={!ready || spread <= 0} onClick={() => setTurned(spread - 1 - opening)}><ChevronLeft size={16}/></button>
+        <button aria-label="Previous pages" disabled={!ready || spread <= 0} onClick={() => turnTo(spread - 1 - opening)}><ChevronLeft size={16}/></button>
         <span className="ds-where"><select aria-label="Chapter" value={current} onChange={e => { setTurned(0); select(e.target.value); }}>{chapters.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}</select><small>{ready ? `${shown.length > 1 ? 'Pages' : 'Page'} ${shown.map(i => i + 1).join('–')} of ${count}` : 'Setting your pages…'}</small></span>
-        <button aria-label="Next pages" disabled={!ready || spread >= last} onClick={() => setTurned(spread + 1 - opening)}><ChevronRight size={16}/></button>
+        <button aria-label="Next pages" disabled={!ready || spread >= last} onClick={() => turnTo(spread + 1 - opening)}><ChevronRight size={16}/></button>
       </div>}
     </main>
     <aside className="ds-custom" aria-label="Customise">
-      <div className="ds-head"><h2>Adjust it</h2></div>
+      <div className="ds-head"><h2>Page layout</h2></div>
       <TrimSelect design={project.design} change={setDesign}/>
       <DesignControls design={project.design} change={setDesign}/>
       <Group title="Cover size"><CoverCard project={project} pages={pages} change={change}/></Group>

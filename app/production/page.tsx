@@ -49,13 +49,13 @@ export default function Production(){
   download(new Blob([new Uint8Array(await pdf.save())],{type:'application/pdf'}),'artwork.pdf');
  }
  return <main className="toolPage production"><ToolHeader/><div className="toolBody">
- <h1>Production tools</h1><p>Review a book for accessibility, move it to other publishing systems, or draw print artwork.</p>
+ <h1>Production tools</h1>
  <label className="bookPick">Book<select value={index} onChange={e=>pick(+e.target.value)}>{books.map((b,i)=><option key={b.id} value={i}>{b.title}</option>)}</select></label>
  <p role="status">{msg}</p>
- <article className="toolCard"><h2>Manuscript and accessibility review</h2>
+ <article className="toolCard"><h2>Accessibility</h2>
  {notes.length>0&&<ul className="findings">{notes.map((n,i)=><li key={i}>{n.message}</li>)}</ul>}<p>Automated checks cover headings, image descriptions, link text and tables. Review reading order and test with a screen reader before publishing.</p>
  <button className="toolButton" disabled={busy} onClick={()=>run(async()=>{await saveProject(book,true);location.assign('/editor?design='+encodeURIComponent(book.id)+'&step=write')})}>Open in editor</button></article>
- <article className="toolCard"><h2>Structured publishing</h2><p>Export all listed books as plain-text XML and XSL-FO for an external typesetter. Images and rich formatting stay in the included editable backups. Import BookSane XML to create a new local copy.</p>
+ <article className="toolCard"><h2>Typesetting files</h2><p>Export all books as XML and XSL-FO. Backups preserve images and formatting. Import creates a new copy.</p>
  <div className="toolRow"><button className="toolButton" disabled={busy} onClick={()=>run(exportAll)}>Export all books</button>
  <button className="toolQuiet" onClick={()=>download(new Blob([structured(book).xml],{type:'application/xml'}),'example.xml')}>Example XML</button>
  <button className="toolQuiet" disabled={busy} onClick={()=>xml.current?.click()}>Import XML</button></div><input ref={xml} hidden aria-label="Import XML" type="file" accept=".xml" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void run(async()=>{if(f.size>5000000)throw Error('Choose XML under 5 MB.');const b=parseBook(await f.text());await saveProject(b,true);set([b,...books]);pick(0);say('Imported as a new book.')})}}/></article>

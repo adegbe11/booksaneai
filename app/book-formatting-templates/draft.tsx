@@ -11,6 +11,7 @@ export default function Page(){
  return <><main className="bookGuide">
  <Link href="/">BookSane</Link>
  <h1>Free book formatting templates</h1>
+ <Link href="/guides/templates">Browse templates by genre or paperback size →</Link>
  <p>Compare chapter layouts for novels, memoirs and nonfiction. Try your own text in two styles and customize the type, spacing and chapter headings.</p>
  <Link className="guideStart" href="/compare">Compare two templates →</Link>
  <img src="/site/design.webp" width="2000" height="1250" alt="BookSane design view"/>

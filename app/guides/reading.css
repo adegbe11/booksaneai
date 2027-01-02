@@ -1,0 +1,28 @@
+@font-face{font-family:GuideLora;src:url('/fonts/lib/lora-latin-400-normal.woff2')}
+@font-face{font-family:GuideBaskerville;src:url('/fonts/lib/libre-baskerville-latin-400-normal.woff2')}
+.bookGuide.fieldGuide{max-width:710px;overflow-wrap:anywhere}
+.fieldGuide h1,.fieldGuide h2{font-family:var(--font-garamond),Georgia,serif;font-weight:500;letter-spacing:-.03em}
+.fieldGuide h2{font-size:clamp(29px,4vw,39px)}
+.fieldGuide nav,.fieldGuide small,.fieldGuide caption,.fieldGuide figcaption{font-size:14px;color:#51665e}
+.fieldGuide .guideRow{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid #dfe5df;text-decoration:none;gap:14px}
+.fieldGuide .guideRow:after{content:'→'}
+.fieldGuide .guideRow:hover{text-decoration:underline}
+.fieldGuide ol{padding-left:1.35em}.fieldGuide li{margin-bottom:14px}
+.fieldGuide table{width:100%;border-collapse:collapse;font-size:clamp(14px,2vw,17px);font-variant-numeric:tabular-nums}
+.fieldGuide caption{text-align:left;margin:16px 0 8px}
+.fieldGuide th,.fieldGuide td{text-align:left;padding:14px 6px;line-height:1.35;border-bottom:1px solid #d7e2db}
+.fieldGuide thead{background:#edf4ee;color:#143d34}
+.fieldGuide figure{margin:28px 0;background:#f8f5ee;padding:clamp(16px,4vw,34px);border-radius:16px}
+.fieldGuide .typeProof{font-size:21px;color:#211f18;line-height:1.6}
+.fieldGuide .measure{height:8px;background:#d9e2d9;border-radius:20px;margin:6px 0 18px}
+.fieldGuide .measure span{display:block;height:100%;background:#14604f;border-radius:20px}
+.fieldGuide .jacket{display:flex;aspect-ratio:12.45/9.25;color:#fae3b1;box-shadow:0 6px 14px #352a1c22;margin-bottom:18px}
+.fieldGuide .jacket span{flex:1;background:#174638;display:grid;place-items:center;font-family:var(--font-garamond);font-size:clamp(18px,4vw,32px)}
+.fieldGuide .jacket b{background:#0d3027;color:white;writing-mode:vertical-rl;text-align:center;font-size:12px;padding:2px}
+.shelfGuide{border-bottom:1px solid #dfe6e2}
+.shelfGuide summary{cursor:pointer;padding:15px 0;font-weight:600}
+.shelfGuide>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px;padding-bottom:16px}
+.shelfGuide a{padding:10px;font-size:16px}
+.fieldGuide .folio{max-width:510px;margin:32px auto;background:#fffdf7;box-shadow:0 10px 38px #1a251b1c,inset 6px 0 12px #7462360c;border:1px solid #e8e4da;padding:10% 8%;color:#25221e;line-height:1.55}
+.folio .section-head{margin-bottom:2em}
+.fieldGuide .folio p{margin:0}

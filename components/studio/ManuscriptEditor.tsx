@@ -1,4 +1,5 @@
 'use client';
+import {recall,remember} from '@/lib/studio/bookmark';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useEditor, useEditorState, EditorContent, type Editor } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
@@ -10,9 +11,34 @@ import Menu from './Menu';
 const KIND = { chapter: 'CHAPTER', part: 'PART', frontmatter: 'FRONT MATTER', backmatter: 'BACK MATTER' };
 const TONES: Record<string, string> = { note: 'Note', tip: 'Tip', warning: 'Warning', quote: 'Pull quote' };
 
-export function ManuscriptEditor({ section, onTitle, onDocument, tools, onComment }: { tools?: ReactNode; onComment?: () => void; section: StudioSection; onTitle: (title: string) => void; onDocument: (document: StudioSection['document']) => void }) {
+export function ManuscriptEditor({ projectId, chapterNumber, section, onTitle, onDocument, tools, onComment }: { projectId?:string; chapterNumber?:number; tools?: ReactNode; onComment?: () => void; section: StudioSection; onTitle: (title: string) => void; onDocument: (document: StudioSection['document']) => void }) {
   const imageRef = useRef<HTMLInputElement>(null);
   const editor = useEditor({ extensions: studioExtensions(), content: section.document as JSONContent, immediatelyRender: false, onUpdate: ({ editor }) => onDocument(editor.getJSON()), editorProps: { attributes: { class: 'manuscript-prose', 'aria-label': 'Chapter content' } } });
+  useEffect(()=>{
+    if(!editor||!projectId)return;
+    const key=projectId+':write:'+section.id, pos=recall(key);
+    const pane=editor.view.dom.closest('.manuscript-scroll');
+    const frame=requestAnimationFrame(()=>{
+      if(editor.isDestroyed)return;
+      if(pos.cursor!=null){
+        editor.commands.setTextSelection(Math.min(pos.cursor,editor.state.doc.content.size));
+        if(!navigator.maxTouchPoints && document.activeElement===document.body)editor.view.focus();
+      }
+      if(pane)pane.scrollTop=pos.top||0;
+    });
+    const saveCursor=()=>remember(key,{cursor:editor.state.selection.head});
+    const saveScroll=()=>remember(key,{top:pane?.scrollTop||0});
+    editor.on('selectionUpdate',saveCursor);
+    const flush=()=>{
+      if(editor.isDestroyed||!editor.view.dom.contains(document.getSelection()?.anchorNode||null))return;
+      const sel=document.getSelection()!;
+      if(sel.focusNode&&editor.view.dom.contains(sel.focusNode))
+        remember(key,{cursor:editor.view.posAtDOM(sel.focusNode,sel.focusOffset),top:pane?.scrollTop||0});
+    };
+    window.addEventListener('pagehide',flush);
+    pane?.addEventListener('scroll',saveScroll);
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('pagehide',flush);editor.off('selectionUpdate',saveCursor);pane?.removeEventListener('scroll',saveScroll)};
+  },[editor,projectId,section.id]);
   const on = useEditorState({ editor, selector: ({ editor: e }) => ({
     style: e?.isActive('bulletList') ? 'list' : e?.isActive('blockquote') ? 'quote' : e?.isActive('heading', { level: 2 }) ? 'heading' : e?.isActive('heading', { level: 3 }) ? 'minor' : 'body',
     bold: !!e?.isActive('bold'), italic: !!e?.isActive('italic'),
@@ -46,14 +72,14 @@ export function ManuscriptEditor({ section, onTitle, onDocument, tools, onCommen
       {tool('Italic', <Italic size={17}/>, () => run(c => c.toggleItalic()), on?.italic)}
       </div>
       <Menu label="Insert" className="insert-trigger" disabled={!editor} trigger={<><Plus size={16}/>Insert</>} items={[
-        { label: 'Scene break', hint: 'A pause between scenes', icon: <Minus size={18}/>, run: () => run(c => c.setHorizontalRule()) },
-        { label: 'Image', hint: 'In the text or on its own page', icon: <ImagePlus size={18}/>, run: () => imageRef.current?.click() },
-        { label: 'Text message', hint: 'A phone conversation', icon: <MessageCircle size={18}/>, run: () => run(c => c.clearNodes().setNode('message', { from: 'them' })) },
-        { label: 'Verse', hint: 'Poems and song lyrics, line by line', icon: <Feather size={18}/>, run: () => wrap('verse') },
-        { label: 'Letter', hint: 'A letter, note or diary entry', icon: <Mail size={18}/>, run: () => wrap('letter') },
-        { label: 'Callout box', hint: 'A tip, note or warning', icon: <StickyNote size={18}/>, run: () => wrap('callout') },
-        { label: 'Footnote', hint: 'Small print at the foot of the page', icon: <Superscript size={18}/>, run: () => { if (!editor) return; const at = editor.state.selection.from; run(c => c.insertContent({ type: 'footnote', attrs: { note: '' } })); editor.commands.setNodeSelection(at); } },
-        { label: 'Table', hint: 'Three columns to start', icon: <Table2 size={18}/>, run: () => run(c => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true })) },
+        { label: 'Scene break', icon: <Minus size={18}/>, run: () => run(c => c.setHorizontalRule()) },
+        { label: 'Image', icon: <ImagePlus size={18}/>, run: () => imageRef.current?.click() },
+        { label: 'Text message', icon: <MessageCircle size={18}/>, run: () => run(c => c.clearNodes().setNode('message', { from: 'them' })) },
+        { label: 'Verse', icon: <Feather size={18}/>, run: () => wrap('verse') },
+        { label: 'Letter', icon: <Mail size={18}/>, run: () => wrap('letter') },
+        { label: 'Callout box', icon: <StickyNote size={18}/>, run: () => wrap('callout') },
+        { label: 'Footnote', icon: <Superscript size={18}/>, run: () => { if (!editor) return; const at = editor.state.selection.from; run(c => c.insertContent({ type: 'footnote', attrs: { note: '' } })); editor.commands.setNodeSelection(at); } },
+        { label: 'Table', icon: <Table2 size={18}/>, run: () => run(c => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true })) },
       ]}/>
       {(on?.undo || on?.redo) && <div className="undo-pair">{tool('Undo', <Undo2 size={17}/>, () => run(c => c.undo()), false, !on.undo)}{on.redo && tool('Redo', <Redo2 size={17}/>, () => run(c => c.redo()))}</div>}
       {tools && <div className="bar-end">{tools}</div>}
@@ -61,7 +87,15 @@ export function ManuscriptEditor({ section, onTitle, onDocument, tools, onCommen
     {editor && <SelectionBar editor={editor} bold={!!on?.bold} italic={!!on?.italic} comment={onComment}/>}
     {editor && <BlockSettings editor={editor}/>}
     <input type="file" accept="image/png,image/jpeg" ref={imageRef} hidden onChange={e => { pickImage(e.target.files?.[0]); e.target.value = ''; }}/>
-    <div className="manuscript-scroll"><article className="manuscript-sheet"><span className="eyebrow">{KIND[section.kind]}</span><input aria-label="Section title" className="section-title-input" value={section.title} onChange={e => onTitle(e.target.value)}/><div className="manuscript-rule"/><EditorContent editor={editor}/><span className="end-mark">✦</span></article></div>
+    <div className="manuscript-scroll"><article className="manuscript-sheet"><div className="chapter-opening">
+      <span className="folio-number">{section.kind==='chapter'?chapterNumber:KIND[section.kind]}</span>
+      <div className="folio-heading" data-heading={section.title||'Untitled'}>
+        <textarea rows={1} aria-label="Section title" placeholder="Untitled" className="section-title-input" value={section.title}
+          onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();if(editor){editor.commands.setTextSelection(1);editor.view.focus()}}}}
+          onChange={e=>onTitle(e.target.value.replace(/[\r\n]+/g,' '))}/>
+      </div>
+      <div className="manuscript-rule"/>
+    </div><EditorContent editor={editor}/></article></div>
   </>;
 }
 

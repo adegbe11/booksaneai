@@ -1,5 +1,6 @@
 'use client';
 
+import {bindingColor} from '@/lib/studio/bindings';
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, BookMarked, Copy, GripVertical, MoreHorizontal, Plus, Target, Trash2 } from 'lucide-react';
 import { PAGE_TYPES, type PageType } from '@/lib/studio/pagetypes';
@@ -11,7 +12,7 @@ const groupOf = (s: StudioSection): Group => s.kind === 'frontmatter' ? 'frontma
 
 export function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 
-export default function Navigator({ project, selectedId, select, add, addPage, reorder, move, duplicate, remove }: {
+export default function Navigator({ toolsVisible,toggleTools,project, selectedId, select, add, addPage, reorder, move, duplicate, remove }: { toolsVisible:boolean; toggleTools:()=>void;
   project: StudioProject; selectedId: string; select: (id: string) => void; add: (kind: StudioSection['kind']) => void; addPage: (type: PageType) => void;
   reorder: (sections: StudioSection[]) => void; move: (id: string, direction: number) => void; duplicate: (id: string) => void; remove: (id: string) => void;
 }) {
@@ -34,7 +35,7 @@ export default function Navigator({ project, selectedId, select, add, addPage, r
   }
 
   const groups: [Group, string, string][] = [['frontmatter', 'Front matter', 'Add front matter'], ['body', 'Chapters', 'Add chapter'], ['backmatter', 'Back matter', 'Add back matter']];
-  const chapter = { label: 'Chapter', hint: 'The next numbered chapter', run: () => add('chapter') };
+  const chapter = { label: 'Chapter', run: () => add('chapter') };
   const actions = (s: StudioSection) => {
     const at = project.sections.indexOf(s), near = (n: number) => !!project.sections[at + n] && groupOf(project.sections[at + n]) === groupOf(s);
     return [
@@ -45,10 +46,17 @@ export default function Navigator({ project, selectedId, select, add, addPage, r
     ];
   };
   const selected = project.sections.find(s => s.id === selectedId);
-  const pages = (group: Group) => PAGE_TYPES[group].map(t => ({ label: t.title, hint: t.hint, run: () => addPage(t) }));
+  const pages = (group: Group) => PAGE_TYPES[group].map(t => ({ label: t.title, run: () => addPage(t) }));
   return <aside className="book-navigator">
+    <div className="desk-book">
+      <div aria-hidden="true" style={{backgroundColor:bindingColor(project.binding)||'#154c41',color:project.binding==='Ivory'?'#573519':'#ffe1a0'}}>
+        {project.cover?.thumb||project.cover?.image ? <img alt="" src={project.cover.thumb||project.cover.image}/> : <span>{project.title||'Untitled book'}</span>}
+      </div>
+      <div><strong>Contents</strong>{project.author&&<small>{project.author}</small>}</div>
+    </div>
     <div className="phone-nav">
       <select aria-label="Go to section" value={selectedId} onChange={e => select(e.target.value)}>{groups.map(([group, label]) => <optgroup key={group} label={label}>{project.sections.filter(s => groupOf(s) === group).map(s => <option key={s.id} value={s.id}>{s.title}</option>)}</optgroup>)}</select>
+      <button className="phone-add type-toggle" aria-label="Writing tools" aria-expanded={toolsVisible} onClick={toggleTools}>Aa</button>
       <Menu label="Add a page" className="phone-add" trigger={<Plus size={20}/>} items={[chapter, ...pages('body'), ...pages('frontmatter'), ...pages('backmatter')]}/>
       {selected && <Menu label={`Options for ${selected.title}`} className="phone-add" trigger={<MoreHorizontal size={20}/>} items={actions(selected)}/>}
     </div>

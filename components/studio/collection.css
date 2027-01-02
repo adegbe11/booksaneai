@@ -1,0 +1,28 @@
+.style-collection .style-find{display:grid;gap:8px;margin:12px 0}
+.style-find :is(input,select){width:100%;min-width:0;padding:9px 10px;background:white;border-radius:10px;font-size:14px}
+.style-collection .style-find button,.style-collection .saved-style button{background:transparent;color:#145045;font-size:13px;border:0;padding:6px;min-height:32px;overflow-wrap:anywhere}
+.style-collection .style-find button:hover,.style-collection .saved-style button:hover{text-decoration:underline}
+.style-find small{display:block}
+.saved-style{display:flex;justify-content:space-between;border-bottom:1px solid #dedcd5}
+.style-collection .theme-gallery{grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr))}
+.style-collection .theme-gallery .theme-card{min-width:0;max-width:185px;content-visibility:auto;contain-intrinsic-size:auto 206px}
+.style-collection .theme-card .theme-name{font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.specimen-head{font-size:7px;line-height:1.15;margin-bottom:10%;color:#282622}
+.specimen-head small{display:block;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.specimen-head small.big{font-size:14px}
+.specimen-head strong{display:block;font-weight:400;line-height:1.05;overflow-wrap:anywhere}
+.specimen-art{display:block;background:center/contain no-repeat;height:10px;margin:5px auto;width:65%}
+.style-collection .theme-page{background:#fffefa}
+@media(max-width:980px){
+  .style-collection .theme-gallery{max-height:54dvh;overflow-y:auto;padding:3px;scrollbar-width:thin}
+}
+.booksane-studio .style-find .style-auto,.fm .fm-turn .style-auto{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.booksane-studio .style-find .style-auto input,.fm .fm-turn .style-auto input{width:17px;height:17px;min-height:0;accent-color:#145045}
+@media(max-width:640px){.fm .fm-turn{flex-wrap:wrap}}
+.paper-settings{display:grid;gap:12px}
+.paper-settings input{width:100%;accent-color:#175748}
+.paper-settings .paper-samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.booksane-studio .paper-settings .paper-samples button{display:block;background:transparent;padding:4px;border:1px solid transparent;border-radius:8px;min-width:0;height:auto;color:#21332d;line-height:1.1}
+.booksane-studio .paper-settings .paper-samples button[aria-pressed=true]{border-color:#155143;background:#ebf6f0}
+.paper-samples span{display:block;width:90%;aspect-ratio:2/3;background:white center/contain no-repeat;box-shadow:0 2px 6px #30201022;margin:3px auto 8px}
+.paper-samples small{font-size:11px}

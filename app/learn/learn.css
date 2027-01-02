@@ -1,0 +1,31 @@
+@import '../book-formatting-guide/guide.css';
+@import '../guides/reading.css';
+.authorLab nav{display:flex;flex-wrap:wrap;gap:8px}
+.authorLab nav a{padding:10px 16px;border:1px solid #d6e0d9;border-radius:28px;text-decoration:none}
+.authorLab nav a:hover{background:#edf5ee}
+.authorLab aside,.authorLab .worksheet{background:#f6f5ef;border-radius:18px;padding:clamp(16px,5vw,36px);margin:28px 0}
+.authorLab aside{font:24px/1.45 var(--font-garamond),Georgia,serif}
+.authorLab aside strong{font:600 14px var(--font-inter),sans-serif;color:#125b4d}
+.authorLab aside p{margin-bottom:0}
+.authorLab .worksheet{background:#eff6f2}
+.worksheet select{display:block;width:100%;padding:12px;border:1px solid #b9cdc3;background:white;color:#193e34;border-radius:10px;font-size:16px;margin-top:6px}
+.worksheet h2{margin-top:0}
+.worksheet label{display:block;font-weight:600;margin:18px 0;font-size:16px}
+.worksheet textarea,.worksheet input{display:block;padding:12px;width:100%;margin-top:6px;border:1px solid #b9cdc3;background:white;border-radius:10px;box-sizing:border-box;font:400 17px/1.5 var(--font-inter),sans-serif;color:#193e34;resize:vertical}
+.worksheet button{border:0;border-radius:28px;padding:14px 22px;background:#125b4d;color:white;font:600 16px/1.35 var(--font-inter),sans-serif;cursor:pointer}
+.worksheet output{font-size:21px;color:#114b40;font-weight:600}
+.authorLab :focus-visible{outline:3px solid #99600b;outline-offset:3px}
+.sampleLeaf,.phoneSample{background:#fffdf7;box-shadow:0 6px 24px #17241720;margin:2rem auto;font:22px/1.5 Georgia,serif;box-sizing:border-box}
+.sampleLeaf{padding:18% 8% 30%;text-align:center;max-width:390px;font-style:italic}
+.phoneSample{max-width:310px;border:8px solid #203833;border-radius:32px;padding:36px 22px;font-size:18px}
+.tracker>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:7px}
+.tracker label{margin:0}.tracker input{padding:7px}
+.authorLab table{table-layout:fixed}
+@media print{
+ body:has(.authorLab) :is(footer,nav,button,.guideStart,.guideRow){display:none!important}
+ .authorLab{padding:0!important}
+ body:has(.tracker) :is(.authorLab>h2,.authorLab>article>:not(.tracker),.authorLab>article>div:not(.tracker)){display:none!important}
+ .tracker>div{grid-template-columns:repeat(5,1fr)}
+ .tracker input{border:1px solid #666}
+ .tracker{break-inside:avoid}
+}

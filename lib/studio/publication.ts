@@ -1,3 +1,5 @@
+import {paperCss} from './paper';
+import {formattedDocument} from './autoformat';
 import {numberedHeading, unnumberedHeading} from './themes';
 import { isbnDigits } from './cover';
 import JSZip from 'jszip';
@@ -26,7 +28,7 @@ function buildSections(project: StudioProject, d: ResolvedDesign, forEbook: bool
   let partNo = 0;
   const out: BuiltSection[] = project.sections.map(s => {
     const notes: string[] = [];
-    const html = documentHtml(s.document, forEbook ? notes : undefined);
+    const html = documentHtml(formattedDocument(s,project.design), forEbook ? notes : undefined);
     if (s.kind === 'part') {
       return { kind: 'part', title: s.title, notes, body: `<header class="section-head part-head"><div class="section-label">Part ${numberWords(++partNo)}</div><h1>${escape(s.title)}</h1></header>${html}` };
     }
@@ -90,7 +92,7 @@ export function composerOptions(project: StudioProject) {
 /** Division rules are English only, so other languages rely on the browser's own dictionary. */
 export function hyphenates(project: StudioProject): boolean { return project.design.hyphenate !== false && justified(project) && /^en\b/i.test(project.language); }
 /** Books are set justified unless the author, or a theme made for verse or young readers, says otherwise. */
-export function justifiedDesign(design: StudioProject['design']): boolean { return design.justify ?? !['poetry', 'childrens'].includes(design.theme); }
+export function justifiedDesign(design: StudioProject['design']): boolean { return design.justify ?? !['poetry','childrens','clear-view','wide-meadow','haiku','line-break','sonnet','elegy','cadence','white-space'].includes(design.theme); }
 export function justified(project: StudioProject): boolean { return justifiedDesign(project.design); }
 
 export function printHtml(project: StudioProject, paginate = true): string {
@@ -110,6 +112,8 @@ export function printHtml(project: StudioProject, paginate = true): string {
   const heads = d.runningHead === 'none' ? ['', ''] : d.runningHead === 'title-chapter'
     ? [`content:'${q(project.title)}';${small}`, `content:string(chapter-title);${small}`]
     : [`content:'${q(project.author)}';${small}`, `content:string(book-title);${small}`];
+  const footer=project.design.footerText?.trim().replace(/[\\\r\n]/g,' ');
+  const caption=footer?"content:'"+q(footer)+"';"+small:'';
   const centre = d.pageNumber === 'center' ? `@bottom-center{${num}}` : '';
   const outer = d.pageNumber === 'outer';
   const none = '@top-left{content:none}@top-right{content:none}@bottom-center{content:none}@bottom-left{content:none}@bottom-right{content:none}';
@@ -156,6 +160,7 @@ export function printHtml(project: StudioProject, paginate = true): string {
   @page front:right{${outer ? `@bottom-right{${frontNum}}` : ''}}
   @page front:first{${noHead}}
   @page back:first{${noHead}}
+  @page chapter{${caption&&'@bottom-'+(d.pageNumber==='center'?'left':'center')+'{'+caption+'}'}}
   @page chapter:first{${noHead}}
   @page:blank{${none}}
   @page end{${none}}
@@ -177,7 +182,7 @@ export function printHtml(project: StudioProject, paginate = true): string {
   .chapter .section-head{break-inside:avoid;break-after:avoid}
   .chapter .section-head h1{text-wrap:balance}
   .contents a{display:block}.contents a::after{float:right;content:target-counter(attr(href),page)}.contents .front-entry a::after{content:target-counter(attr(href),page,lower-roman)}.contents .part-entry{margin-top:1.1em;font-variant:small-caps;letter-spacing:.04em}
-  </style><style data-pagedjs-ignore>@media screen{body{background:#e8e8e5}.pagedjs_pages{display:flex;flex-direction:column;align-items:center;gap:24px;padding:30px 0}.pagedjs_page{background:white;box-shadow:0 3px 15px #0001}.pagedjs_page_content{overflow:hidden}}</style>${paginate ? `<script>window.PagedConfig={auto:false};window.booksaneReady=false;</script>${LAYOUT_SCRIPTS.map(src => `<script src="${src}"></script>`).join('')}` : ''}</head><body>
+  </style><style data-pagedjs-ignore>${paperCss(project.design)}@media screen{body{background:#e8e8e5}.pagedjs_pages{display:flex;flex-direction:column;align-items:center;gap:24px;padding:30px 0}.pagedjs_page{background:white;box-shadow:0 3px 15px #0001}.pagedjs_page_content{overflow:hidden}}</style>${paginate ? `<script>window.PagedConfig={auto:false};window.booksaneReady=false;</script>${LAYOUT_SCRIPTS.map(src => `<script src="${src}"></script>`).join('')}` : ''}</head><body>
   ${half.slice(0, 1).map(s => html(s)).join('')}<section class="title-page"><h1>${escape(project.title)}</h1>${project.subtitle ? `<p class="subtitle">${escape(project.subtitle)}</p>` : ''}<p>${escape(project.author)}</p></section>
   ${opening.map(s => html(s)).join('')}<section class="contents"><h1>Contents</h1><ol>${contents}</ol></section>${prelims.map(s => html(s)).join('')}${main.map((s, i) => html(s, i === 0)).join('')}${project.design.endBlank ? '<section class="end-page" aria-hidden="true">&#160;</section>' : ''}
   ${paginate ? `<script>(async()=>{const sheet=document.querySelector('style');const css=sheet.textContent;window.booksaneLayout=await window.BooksaneCompose.compose(document,${JSON.stringify(composerOptions(project))});sheet.remove();const base=document.baseURI.startsWith('http')?document.baseURI:'https://booksane.invalid/';const flow=await window.PagedPolyfill.preview(undefined,[{[base]:css}]);window.BooksaneCompose.numberPages(document);window.booksaneReady=true;window.booksanePages=flow.total;parent.postMessage({type:'booksane-layout',pages:flow.total},'*')})().catch(error=>{window.booksaneError=String(error);parent.postMessage({type:'booksane-layout-error'},'*')});</script>` : ''}</body></html>`;
@@ -262,7 +267,12 @@ export async function studioEpub(project: StudioProject, target: EpubTarget = 'u
   fonts.files.forEach(f => zip.file(`EPUB/fonts/${f.name}`, f.bytes));
   const start = built.findIndex(s => s.kind !== 'frontmatter');
   zip.file('EPUB/nav.xhtml', xhtml('Contents', `<nav epub:type="toc" role="doc-toc" id="toc"><h1>Contents</h1><ol><li><a href="title.xhtml">Title page</a></li>${navList(built)}</ol></nav><nav epub:type="landmarks" id="landmarks" hidden="hidden"><h2>Landmarks</h2><ol>${coverJpeg ? '<li><a epub:type="cover" href="cover.xhtml">Cover</a></li>' : ''}<li><a epub:type="toc" href="nav.xhtml#toc">Contents</a></li>${start >= 0 ? `<li><a epub:type="bodymatter" href="section-${start}.xhtml">Start of the book</a></li>` : ''}</ol></nav>`));
-  zip.file('EPUB/book.css', EPUB_BASE_CSS + '.cover-page{margin:0;padding:0;text-align:center;page-break-after:always}.cover-page img{max-width:100%;max-height:100vh;height:auto}' + themeCss(d, true) + fonts.css);
+  const bookStyle=themeCss(d,true).replace(/url\("data:image\/svg\+xml,([^"]+)"\)/,(_,encoded)=>{
+    zip.file('EPUB/ornament.svg',decodeURIComponent(encoded));
+    assets.push('<item id="ornament" href="ornament.svg" media-type="image/svg+xml"/>');
+    return 'url("ornament.svg")';
+  });
+  zip.file('EPUB/book.css', EPUB_BASE_CSS + '.cover-page{margin:0;padding:0;text-align:center;page-break-after:always}.cover-page img{max-width:100%;max-height:100vh;height:auto}' + bookStyle + fonts.css);
   // The same book keeps the same identifier, so stores and reading apps see a new export as an update.
   const isbn = isbnDigits(project.cover?.isbn);
   const uid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(project.id) ? `urn:uuid:${project.id.toLowerCase()}` : `urn:booksane:${encodeURIComponent(project.id)}`;
@@ -281,5 +291,5 @@ export function ebookHtml(project: StudioProject, reader: ReaderTheme = 'white',
   const d = resolveDesign(project.design);
   const colours = { white: ['#fbfaf6', '#222'], sepia: ['#f4ecd8', '#3b2f1f'], dark: ['#121212', '#d9d6cf'] }[reader];
   const body = buildSections(project, d, true).map((s, i) => pageRole(s) === 'halftitle' ? '' : ebookSection(s).replace('<section ', `<section id="book-section-${i}" `)).join('');
-  return `<!doctype html><html lang="${escape(project.language)}"><head><meta charset="utf-8"><style>${fontFaceCss([d.heading])}${EPUB_BASE_CSS}${themeCss(d, true)}${headingRule(d)}body{margin:0;padding:28px 24px 40px;font-family:Georgia,serif;font-size:${size}px;color:${colours[1]};background:${colours[0]}}a{color:inherit}.titlepage{text-align:center;margin:30px 0 40px}.titlepage h1{font-size:1.8em;font-weight:400}section{margin-bottom:2.5em}${reader === 'dark' ? '.callout,.footnotes{border-color:#555}.callout-warning,.msg-me{background:#2a2a2a}' : ''}.cover-shot{display:block;width:100%;max-width:420px;margin:0 auto 34px;box-shadow:0 6px 20px #0003}</style></head><body>${project.cover?.thumb ? `<img class="cover-shot" src="${project.cover.thumb}" alt="Cover"/>` : ''}<section class="titlepage"><h1>${escape(project.title)}</h1>${project.subtitle ? `<p class="subtitle">${escape(project.subtitle)}</p>` : ''}<p>${escape(project.author)}</p></section>${body}</body></html>`;
+  return `<!doctype html><html lang="${escape(project.language)}"><head><meta charset="utf-8"><style>${fontFaceCss([d.heading])}${EPUB_BASE_CSS}${themeCss(d, true)}${headingRule(d)}body{margin:0;padding:28px 24px 40px;font-family:Georgia,serif;font-size:${size}px;color:${colours[1]};background:${colours[0]}}a{color:inherit}.titlepage{text-align:center;margin:30px 0 40px}.titlepage h1{font-size:1.8em;font-weight:400}section{margin-bottom:2.5em}${reader === 'dark' ? '.chapter .section-head h1::after{filter:invert(1)}.callout,.footnotes{border-color:#555}.callout-warning,.msg-me{background:#2a2a2a}' : ''}.cover-shot{display:block;width:100%;max-width:420px;margin:0 auto 34px;box-shadow:0 6px 20px #0003}</style></head><body>${project.cover?.thumb ? `<img class="cover-shot" src="${project.cover.thumb}" alt="Cover"/>` : ''}<section class="titlepage"><h1>${escape(project.title)}</h1>${project.subtitle ? `<p class="subtitle">${escape(project.subtitle)}</p>` : ''}<p>${escape(project.author)}</p></section>${body}</body></html>`;
 }

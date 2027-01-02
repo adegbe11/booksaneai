@@ -35,8 +35,8 @@ async function readImage(file: File, max: number): Promise<string> {
 }
 
 function useImages(s: CoverSettings) {
-  const want = `${s.photo?.length}|${s.mode}|${s.image?.length}|${s.authorPhoto?.length}`;
-  const [state, setState] = useState<{ key: string; imgs: CoverImages }>({ key: '', imgs: {} });
+  const want = useMemo(()=>({}),[s.photo,s.mode,s.image,s.authorPhoto,s.wrapArt]);
+  const [state, setState] = useState<{ key: object|null; imgs: CoverImages }>({ key: null, imgs: {} });
   useEffect(() => { let live = true; void coverImages(s).then(imgs => { if (live) setState({ key: want, imgs }); }); return () => { live = false; }; }, [want]); // eslint-disable-line react-hooks/exhaustive-deps
   return state.key === want ? state.imgs : null;
 }
@@ -54,9 +54,9 @@ function StyleThumb({ project, s, style, ready, imgs }: { project: StudioProject
 }
 
 export default function CoverStudio({ project, change, proof }: { project: StudioProject; change: (fn: (p: StudioProject) => StudioProject) => void; proof: () => void }) {
-  const s = project.cover || defaultCover();
-  const set = (patch: Partial<CoverSettings>) => change(p => ({ ...p, cover: { ...(p.cover || defaultCover()), ...patch } }));
-  const [view, setView] = useState<View>('front');
+  const s = project.cover || defaultCover(project.binding);
+  const set = (patch: Partial<CoverSettings>) => change(p => ({ ...p, cover: { ...(p.cover || defaultCover(project.binding)), ...patch } }));
+  const [view, setView] = useState<View>('3d');
   const [guides, setGuides] = useState(true);
   const [pages, setPages] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
@@ -67,6 +67,7 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
   const canvas = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
+  const wrapRef=useRef<HTMLInputElement>(null);
   const authorRef = useRef<HTMLInputElement>(null);
   const words = coverWords(project);
   const printer: Printer = s.printer || 'kdp';
@@ -115,7 +116,7 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
     return () => clearTimeout(t);
   }, [key, imgs, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function upload(file: File | undefined, field: 'image' | 'photo' | 'authorPhoto') {
+  async function upload(file: File | undefined, field: 'image' | 'photo' | 'authorPhoto' | 'wrapArt') {
     if (!file) return;
     setError('');
     try {
@@ -146,6 +147,11 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
 
   const notes: string[] = [];
   if (view === 'wrap' && geometry && !geometry.spineText) notes.push(`Spine text starts at ${PRINTERS[printer].spineText} pages.`);
+  if(view==='wrap'&&geometry&&imgs?.wrapArt){
+    const art=imgs.wrapArt;
+    if(Math.abs(art.width/ art.height*geometry.height/geometry.width-1)>.005)notes.push('Artwork cropped to fit. Check the edges and spine.');
+    if(Math.min(art.width/geometry.width,art.height/geometry.height)<300)notes.push('Below 300 dpi. Use a larger image for print.');
+  }
   if (s.isbn && !isbn) notes.push('That ISBN is not valid.');
   if (printer === 'ingram' && !isbn) notes.push('IngramSpark needs an ISBN barcode.');
 
@@ -184,12 +190,32 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
     </main>
 
     <aside className="ds-custom" aria-label="Cover settings">
-      <div className="ds-head"><h2>Adjust it</h2></div>
-      <div className="cover-words">
+      <div className="ds-head"><h2>Cover details</h2></div>
+      {view==='wrap'&&<>
+        <input hidden ref={wrapRef} type="file" accept="image/png,image/jpeg" aria-label="Full cover artwork" onChange={e=>{void upload(e.target.files?.[0],'wrapArt');e.target.value=''}}/>
+        <div className="builder-block">
+          <button className="secondary" onClick={()=>wrapRef.current?.click()}><Upload size={15}/>{s.wrapArt?'Replace full cover':'Upload full cover'}</button>
+          {s.wrapArt?<button className="secondary" onClick={()=>set({wrapArt:undefined})}>Use original design</button>:<small>JPG or PNG · Back, spine and front</small>}
+        </div>
+        <Group title="Custom text"><div className="cover-words">
+          <label>Text<input maxLength={100} value={s.wrapText||''} onChange={e=>set({wrapText:e.target.value})} placeholder="A line for your cover"/></label>
+          <label>Name<input maxLength={60} value={s.wrapName||''} onChange={e=>set({wrapName:e.target.value})} placeholder="Optional name"/></label>
+          <div className="two-up">
+          <label>Side<select value={s.wrapPanel||'front'} onChange={e=>set({wrapPanel:e.target.value as CoverSettings['wrapPanel']})}><option value="front">Front</option><option value="back">Back</option></select></label>
+          <label>Position<select value={s.wrapPosition||'top'} onChange={e=>set({wrapPosition:e.target.value as CoverSettings['wrapPosition']})}><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label></div>
+          <label>Ink<select value={s.wrapInk||'white'} onChange={e=>set({wrapInk:e.target.value as CoverSettings['wrapInk']})}><option value="white">White</option><option value="black">Black</option><option value="gold">Gold</option></select></label>
+        </div></Group>
+        {geometry?.spineText&&<Group title="Spine"><div className="cover-words">
+          <label>Spine title<input maxLength={100} placeholder={s.wrapArt?'Optional':words.title} value={s.spineLabel||''} onChange={e=>set({spineLabel:e.target.value})}/></label>
+          <label>Spine name<input maxLength={60} placeholder={s.wrapArt?'Optional':words.author} value={s.spineName||''} onChange={e=>set({spineName:e.target.value})}/></label>
+        </div></Group>}
+      </>}
+      {!(view==='wrap'&&s.wrapArt)&&<>
+      <Group title="Title and author"><div className="cover-words">
         <label>Title<input aria-label="Cover title" value={project.title} onChange={e => change(p => ({ ...p, title: e.target.value }))}/></label>
         <label>Subtitle<input aria-label="Cover subtitle" value={project.subtitle} placeholder="Optional" onChange={e => change(p => ({ ...p, subtitle: e.target.value }))}/></label>
         <label>Author<input aria-label="Cover author" value={project.author} placeholder="Your name" onChange={e => change(p => ({ ...p, author: e.target.value }))}/></label>
-      </div>
+      </div></Group>
 
       {s.mode === 'design' ? <>
         <div className="builder-block">
@@ -198,7 +224,7 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
             {PALETTES.map(([bg, ink, accent], i) => <button key={i} role="radio" aria-checked={s.palette === i} aria-label={`Colours ${i + 1}`} className={s.palette === i ? 'on' : ''} style={{ background: bg }} onClick={() => set({ palette: i })}><i style={{ background: accent }}/><b style={{ background: ink }}/></button>)}
           </div>
         </div>
-        <label className="builder-block">Title font
+        <Group title="Typography and photo"><label className="builder-block">Title font
           <select aria-label="Title font" value={s.font} onChange={e => set({ font: e.target.value as CoverSettings['font'] })} style={{ fontFamily: fontStack(s.font) }}>
             {COVER_FONTS.map(f => <option key={f} value={f} style={{ fontFamily: fontStack(f) }}>{FONTS[f].label}</option>)}
           </select>
@@ -208,18 +234,21 @@ export default function CoverStudio({ project, change, proof }: { project: Studi
           {s.photo ? <div className="photo-row"><img src={s.photo} alt=""/><button className="secondary" onClick={() => photoRef.current?.click()}>Change</button><button className="icon-button" aria-label="Remove background photo" onClick={() => set({ photo: undefined })}><Trash2 size={15}/></button></div>
             : <button className="secondary" onClick={() => photoRef.current?.click()}><ImagePlus size={15}/>Add a photo</button>}
         </div>
-      </> : <div className="builder-block">
+      </Group></> : <div className="builder-block">
         <span className="builder-title">Your cover</span>
         <button className="secondary" onClick={() => fileRef.current?.click()}><Upload size={15}/>{s.image ? 'Replace cover' : 'Upload cover'}</button>
         {checks.length > 0 && <ul className="cover-checks">{checks.map(c => <li key={c.message} className={c.ok ? 'ok' : 'warn'}>{c.ok ? <Check size={14}/> : <AlertCircle size={14}/>}{c.message}</li>)}</ul>}
         <label className="check-row"><input type="checkbox" checked={!!s.border} onChange={e => set({ border: e.target.checked })}/>Thin grey border on the ebook cover</label>
       </div>}
 
-      <Group title="Back cover"><div className="builder-block back-block">
+      </>}
+      <Group title={s.wrapArt?"Print settings":"Back cover"}><div className="builder-block back-block">
+        {!s.wrapArt&&<>
         <label>Blurb<textarea aria-label="Back cover blurb" rows={6} maxLength={3000} value={s.blurb || ''} placeholder="What the book is about" onChange={e => set({ blurb: e.target.value })}/></label>
         <label>About the author<textarea aria-label="About the author" rows={3} maxLength={1200} value={s.bio || ''} onChange={e => set({ bio: e.target.value })}/></label>
         {s.authorPhoto ? <div className="photo-row round"><img src={s.authorPhoto} alt=""/><button className="secondary" onClick={() => authorRef.current?.click()}>Change</button><button className="icon-button" aria-label="Remove author photo" onClick={() => set({ authorPhoto: undefined })}><Trash2 size={15}/></button></div>
           : <button className="secondary" onClick={() => authorRef.current?.click()}><ImagePlus size={15}/>Author photo</button>}
+        </>}
         <label>ISBN<input aria-label="ISBN" inputMode="numeric" value={s.isbn || ''} placeholder="978…" onChange={e => set({ isbn: e.target.value.slice(0, 20) })}/>{isbn && <small className="isbn-ok"><Check size={12}/>Barcode added</small>}</label>
         <div className="two-up">
           <label>Printer<select aria-label="Printer" value={printer} onChange={e => set({ printer: e.target.value as Printer })}>{(Object.keys(PRINTERS) as Printer[]).map(k => <option key={k} value={k}>{PRINTERS[k].name}</option>)}</select></label>

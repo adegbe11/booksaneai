@@ -1,0 +1,12 @@
+.trimStudy nav,.trimStudy small,.trimStudy figcaption{font-size:14px;color:#516961}
+.trimStudy h1{font-family:var(--font-garamond),Georgia,serif;font-weight:500;line-height:1.04}
+.trimStudy figure{margin:36px 0;text-align:center;padding:7% 3% 3%;background:#f6f3eb;border-radius:16px}
+.trimBooks{display:flex;align-items:end;justify-content:center;container-type:inline-size}
+.trimBooks>div{width:31%;display:grid;justify-items:center;font-size:clamp(12px,2.6cqw,17px)}
+.trimBooks>div>div{display:grid;place-items:center;margin-bottom:20px;color:#ffe9ba;font:2.9cqw/1.1 Georgia,serif;box-shadow:1px 2px #dfd5bf,2px 3px #fff,3px 4px #a69472,5px 10px 12px #23190933;outline:1px solid #d5bd8677;outline-offset:-1.6cqw;border-radius:2px 5px 5px 2px;background-image:linear-gradient(90deg,#0004,transparent 4%,#0003 6%,#fff1 7%,transparent 10%)}
+.trimStudy figcaption{margin-top:20px}
+.trimStudy table{width:100%;border-collapse:collapse;font-size:clamp(14px,2vw,17px);font-variant-numeric:tabular-nums}
+.trimStudy caption{text-align:left;font-weight:bold;margin:12px 0}
+.trimStudy :is(th,td){text-align:right;padding:12px 6px;border-bottom:1px solid #deded7;line-height:1.4}
+.trimStudy th:first-child{text-align:left;white-space:nowrap}
+.trimStudy ol{padding-left:1.35em}.trimStudy ol li{margin-bottom:16px}

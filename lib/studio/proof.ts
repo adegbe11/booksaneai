@@ -21,6 +21,15 @@ export interface LayoutFacts {
   images: { page: number; width: number; height: number; shownWidth: number; colour: boolean }[];
 }
 
+/** Keep the wider of the author's setting and both supported paperback minima. */
+export function fitMargins(book:StudioProject,pages:number):StudioProject{
+  if(!Number.isInteger(pages)||pages<1)return book;
+  const count=pages+pages%2;
+  const gutter=Math.max(RULES.kdp.gutter(count),RULES.ingram.gutter(count));
+  if((book.design.gutter??.75)>=gutter)return book;
+  return {...book,design:{...book.design,gutter}};
+}
+
 /**
  * Printer rules, from KDP Help (paperback trim and margins, submission guidelines, cover, barcode)
  * and the IngramSpark File Creation Guide. Neither printer publishes a numeric blank-page limit.

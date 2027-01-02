@@ -94,8 +94,8 @@ export default function Room(){
  }
  return <main className="booksane-studio premium toolPage sharedBook"><ToolHeader/><div className="toolBody">
  {!book?<section className="toolCard"><h1>Write together</h1>
- <p>Create an encrypted cloud copy of a saved book. Send the link to a coauthor or editor, or open it on another device. You can both edit and leave comments.</p>
- <p>Anyone with the link can read and edit the whole book. Keep the link safe. Rooms expire after 30 days without edits. Your original stays on this device.</p>
+ <p>Share an encrypted copy with your coauthor.</p>
+ <p>Anyone with the link can read and edit the book. The room expires after 30 days without edits. Your original stays here.</p>
  {books.length?<><select aria-label="Saved book" value={id} onChange={e=>choose(e.target.value)}>{books.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select>
  <button className="toolButton" disabled={busy||!books.some(b=>b.id===id)} onClick={create}>Create free room</button></>:<a className="toolButton" href="/editor">Open your library</a>}
  <p role="status">{status}</p></section>:<>

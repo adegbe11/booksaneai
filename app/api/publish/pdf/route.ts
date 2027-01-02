@@ -1,3 +1,4 @@
+import {fitMargins} from '@/lib/studio/proof';
 import {cleanInterior} from '@/lib/server/clean-interior';
 import { NextRequest, NextResponse } from 'next/server';
 import { readFile } from 'node:fs/promises';
@@ -38,6 +39,8 @@ export async function POST(request: NextRequest) {
   rendering = true;
   let browser;
   try {
+    browser = await launchBrowser();
+    for(;;){
     let html = printHtml(project);
     // Embed every font the book uses, so the PDF never depends on the server's fonts.
     const fontUrls = [...new Set(html.match(/\/fonts\/(?:lib\/)?[a-z0-9-]+\.woff2/g) || [])];
@@ -47,7 +50,6 @@ export async function POST(request: NextRequest) {
       const script = await readFile(path.join(process.cwd(), 'public', src), 'utf8');
       html = html.replace(`<script src="${src}"></script>`, () => `<script>${script.replace(/<\/script/gi, '<\\/script')}</script>`);
     }
-    browser = await launchBrowser();
     const page = await browser.newPage();
     await page.setRequestInterception(true);
     page.on('request', req => req.url().startsWith('data:') || req.url().startsWith('about:') ? void req.continue() : void req.abort());
@@ -55,9 +57,12 @@ export async function POST(request: NextRequest) {
     await page.waitForFunction('window.booksaneReady === true || !!window.booksaneError', { timeout: 60000 });
     const layoutError = await page.evaluate('window.booksaneError');
     if (layoutError) throw new Error(`Layout failed: ${layoutError}`);
+    const adjusted=fitMargins(project,Number(await page.evaluate('window.booksanePages')));
+    if(adjusted!==project){project=adjusted;await page.close();continue;}
     const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true, timeout: 60000 });
     const body = pdfx ? await toPdfX1a(new Uint8Array(pdf), project.title || 'Book') : await cleanInterior(pdf);
     return new Response(Buffer.from(body), { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="booksane-interior${pdfx ? '-pdfx1a' : ''}.pdf"`, 'Cache-Control': 'no-store' } });
+    }
   } catch (error) {
     console.error('Booksane PDF export:', error);
     return NextResponse.json({ error: 'PDF composition failed. Save your project and try again. The server needs its bundled browser and font files.' }, { status: 500 });

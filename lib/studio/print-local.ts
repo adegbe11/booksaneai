@@ -1,3 +1,4 @@
+import {fitMargins} from './proof';
 import {printHtml} from './publication';
 import type {StudioProject} from './model';
 
@@ -16,7 +17,11 @@ export async function localPrint(book:StudioProject){
    }
    function onMessage(e:MessageEvent){
     if(e.source!==frame.contentWindow)return;
-    if(e.data?.type==='booksane-layout')done(e.data.pages>0);
+    if(e.data?.type==='booksane-layout'){
+      const adjusted=fitMargins(book,e.data.pages);
+      if(adjusted!==book){book=adjusted;frame.srcdoc=printHtml(book);return}
+      done(e.data.pages>0);
+    }
     if(e.data?.type==='booksane-layout-error')done(false);
    }
    const timer=setTimeout(()=>done(false),90000);

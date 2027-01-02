@@ -51,3 +51,30 @@ test('unknown themes and override values are rejected', () => {
 test('older projects with the original three themes still open', () => {
   for (const theme of ['literary', 'modern', 'editorial']) { const p = newProject(true); p.design.theme = theme; assert.doesNotThrow(() => readProject(p)); }
 });
+import {studioEpub} from '../lib/studio/publication';
+import JSZip from 'jszip';
+
+test('100 distinct book designs survive reopening and package as EPUB', async () => {
+  assert.equal(THEMES.length,100);
+  assert.equal(new Set(THEMES.map(t=>t.id)).size,100);
+  const variants = new Set<string>();
+  for (const t of THEMES) {
+    const p=newProject(true);
+    p.design.theme=t.id;
+    assert.equal(readProject(p).design.theme,t.id);
+    variants.add(JSON.stringify([t.body,t.heading,t.headingSize,t.align,t.label,t.case,t.ornament,t.dropCap,t.paragraph,t.firstLine,t.sceneBreak,t.headingStyle]));
+    const epub=await studioEpub(p);
+    const zip=await JSZip.loadAsync(await epub.arrayBuffer());
+    assert.equal(await zip.file('mimetype')?.async('string'),'application/epub+zip');
+    assert.ok(zip.file('EPUB/section-0.xhtml'));
+    const css=await zip.file('EPUB/book.css')?.async('string');
+    assert.ok(css);
+    assert.ok(!css.includes('data:image/svg'));
+    if(css.includes('ornament.svg')){
+      assert.match((await zip.file('EPUB/ornament.svg')?.async('string'))||'',/^<svg .*<\/svg>$/);
+      assert.match((await zip.file('EPUB/package.opf')?.async('string'))||'',/href="ornament.svg" media-type="image\/svg\+xml"/);
+    }
+  }
+  assert.equal(variants.size,100);
+});
+

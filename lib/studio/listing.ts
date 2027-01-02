@@ -4,7 +4,7 @@ import { documentText, escape, newSection, safeUrl, textDocument, STORES, type D
 import { bookGenre } from './autofix';
 import { STORE_NAMES } from './publication';
 
-export interface Listing { description?: DocumentNode; keywords?: string[] }
+export interface Listing { genre?:string; categories?:string[]; description?: DocumentNode; keywords?: string[] }
 export const DESCRIPTION_LIMIT = 4000;
 export const KEYWORD_SLOTS = 7;
 export const KEYWORD_LIMIT = 50;
@@ -13,6 +13,8 @@ const DESC_NODES = new Set(['doc', 'paragraph', 'heading', 'text', 'bulletList',
 export function validListing(l: unknown): boolean {
   if (!l || typeof l !== 'object') return false;
   const v = l as Listing;
+  if(v.genre!==undefined&&(typeof v.genre!=='string'||!Object.hasOwn(GENRE_NAMES,v.genre)))return false;
+  if(v.categories!==undefined&&(!Array.isArray(v.categories)||v.categories.length>3||v.categories.some(c=>typeof c!=='string'||c.length>100)))return false;
   if (v.keywords !== undefined && !(Array.isArray(v.keywords) && v.keywords.length <= KEYWORD_SLOTS && v.keywords.every(k => typeof k === 'string' && k.length <= 120))) return false;
   if (v.description === undefined) return true;
   let n = 0;
@@ -43,8 +45,16 @@ export function descriptionText(node?: DocumentNode): string { return node ? doc
 
 /** A first draft of the description from the back-cover blurb. */
 export function draftDescription(p: StudioProject): DocumentNode {
-  const blurb = p.cover?.blurb?.trim() || p.subtitle.trim();
-  const paras = blurb ? blurb.split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean) : ['Start with one line that makes a reader need to know more.'];
+  const chapters=p.sections.filter(s=>s.kind==='chapter');
+  const opening=chapters.map(s=>documentText(s.document).trim()).find(Boolean)?.split(/\n/)[0]||'';
+  const extract=opening.slice(0,320).match(/^.{20,300}?[.!?][”’"]?(?=\s|$)/)?.[0]||opening.slice(0,180);
+  const titles=chapters.map(s=>s.title.trim()).filter(t=>t&&!/^chapter\s/i.test(t)).slice(0,3);
+  const hookLine=[p.title.trim(),p.subtitle.trim()].filter(Boolean).join(' — ');
+  const paras=p.cover?.blurb?.trim()?p.cover.blurb.trim().split(/\n+/).filter(Boolean):[
+    hookLine,extract?'“'+extract+(extract.length<opening.length&&!/[.!?]$/.test(extract)?'…':'')+'”':'',
+    titles.length>1?'Inside this book you’ll find '+new Intl.ListFormat('en').format(titles.map(t=>'“'+t+'”'))+'.':'',
+  ].filter(Boolean);
+  if(!paras.length)return textDocument('');
   const [hook, ...rest] = paras;
   const content: DocumentNode[] = [{ type: 'paragraph', content: [{ type: 'text', text: hook, marks: [{ type: 'bold' }] }] }];
   rest.forEach(t => content.push({ type: 'paragraph', content: [{ type: 'text', text: t }] }));
@@ -182,7 +192,7 @@ export function listingKit(p: StudioProject): string {
     `Author: ${p.author}`, `Language: ${p.language}`, '',
     'Description (HTML for KDP):', descriptionHtml(l.description), '',
     'Description (plain text):', descriptionText(l.description), '',
-    'Keywords:', ...(l.keywords || []).filter(k => k.trim()).map((k, i) => `${i + 1}. ${k.trim()}`),
+    'Category ideas: '+(l.categories||[]).join(', '), 'Keywords:', ...(l.keywords || []).filter(k => k.trim()).map((k, i) => `${i + 1}. ${k.trim()}`),
   ];
   return lines.filter((x): x is string => typeof x === 'string').join('\n') + '\n';
 }

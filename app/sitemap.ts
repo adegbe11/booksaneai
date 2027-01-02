@@ -1,6 +1,7 @@
 import type {MetadataRoute} from 'next';
+import {articles} from './published';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ['/', '/book-formatting-guide', '/tutorial', '/format', '/compare', '/editor', '/production', '/press', '/word-to-epub', '/kdp-paperback-formatting', '/book-formatting-templates', '/book-formatting-software', '/kdp-cover-calculator', '/privacy']
-    .map(path => ({url: 'https://www.booksane.com' + path}));
+ return ['/', '/format','/compare','/editor','/production','/press','/kdp-cover-calculator','/privacy','/guides/templates','/learn',...articles]
+   .map(path=>({url:'https://www.booksane.com'+path}));
 }

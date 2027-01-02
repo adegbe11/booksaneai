@@ -29,19 +29,53 @@ function useDialog(ref: React.RefObject<HTMLDialogElement | null>, close: () => 
   return { onCancel: (event: React.SyntheticEvent) => { event.preventDefault(); close(); } };
 }
 
-export function BookSetup({ create, close }: { create: (title: string, author: string) => void; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [title, setTitle] = useState('');
-  const [author, setAuthor] = useState('');
-  const events = useDialog(ref, close);
-  return <dialog ref={ref} {...events} className="studio-modal setup-dialog" aria-labelledby="setup-heading"><button type="button" className="modal-close" aria-label="Cancel book setup" onClick={close}><X size={19}/></button><Booksy pose="point" size={92} className="dialog-buddy"/><span className="eyebrow">NEW BOOK</span><h2 id="setup-heading">Every book starts somewhere.</h2><p>A working title is enough. You can change these details later.</p><form onSubmit={e => { e.preventDefault(); create(title.trim() || 'Untitled book', author.trim()); }}><label>Working title<input aria-label="Working title" placeholder="What’s your book called?" value={title} maxLength={250} onChange={e => setTitle(e.target.value)}/></label><label>Author or pen name <small>Optional</small><input aria-label="Setup author name" placeholder="Your name" value={author} maxLength={250} onChange={e => setAuthor(e.target.value)}/></label><div className="setup-next"><PenLine size={18}/><span>Next: a blank chapter, ready for your first sentence.</span></div><button className="primary" type="submit">Start writing <ArrowRight size={16}/></button><button className="setup-skip" type="button" onClick={() => create('Untitled book', '')}>Skip setup and open a blank book</button></form></dialog>;
-}
+import {bindings,type Binding} from '@/lib/studio/bindings';
+import './binding.css';
 
-export function ImportWelcome({ choose, importFile, busy, close }: { choose: () => void; importFile: (file: File) => void; busy: boolean; close: () => void }) {
+export function BookSetup({ create, close }: { create: (title: string, author: string, subtitle:string, binding:Binding) => void; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [dragging, setDragging] = useState(false);
+  const [title,setTitle] = useState('');
+  const [author,setAuthor] = useState('');
+  const [subtitle,setSubtitle] = useState('');
+  const [binding,setBinding] = useState<Binding>('Emerald');
+  const [opening,setOpening] = useState(false);
   const events = useDialog(ref, close);
-  return <dialog ref={ref} {...events} className="studio-modal setup-dialog" aria-labelledby="import-heading"><button className="modal-close" aria-label="Cancel import" onClick={close}><X size={19}/></button><Booksy pose="read" size={92} className="dialog-buddy"/><span className="eyebrow">IMPORT</span><h2 id="import-heading">Bring your words.</h2><p>Choose a Word document, text file, or saved BookSane project.</p><button className={`import-dropzone ${dragging ? 'dragging' : ''}`} disabled={busy} onClick={choose} onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); setDragging(false); const file = e.dataTransfer.files[0]; if (file && !busy) importFile(file); }}><Upload size={29}/><strong>{busy ? 'Reading your manuscript…' : 'Drop a file here, or choose a file'}</strong><span>DOCX · TXT · .booksane project</span></button><div className="import-preparation"><strong>For the cleanest Word import</strong><p>Use Heading 1 for chapter titles. Bold, italic, lists, tables, and embedded PNG/JPEG images are supported.</p><p>We’ll show an import report. Check your chapter boundaries and compare with your original before designing.</p></div><p className="local-explanation">Imports are processed in this browser. Books are saved on this device; download a project backup to keep another copy.</p></dialog>;
+  useEffect(()=>{
+    if(!opening) return;
+    const id = window.setTimeout(()=>create(title.trim()||'Untitled book',author.trim(),subtitle.trim(),binding),
+      matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
+    return ()=>clearTimeout(id);
+  },[opening,create,title,author,subtitle,binding]);
+  return <dialog ref={ref} {...events} className="studio-modal bind-window" aria-labelledby="setup-heading">
+    <button type="button" className="modal-close" aria-label="Cancel book setup" onClick={close}><X size={19}/></button>
+    <div className="bind-grid">
+      <div className="bind-display">
+        <div aria-hidden="true" className={'bind-volume'+(opening?' unfolding':'')}>
+          <div className="bind-front" style={{backgroundColor:bindings[binding],color:binding==='Ivory'?'#67431f':'#f6d799'}}>
+            <div className="bind-frame">
+              <svg viewBox="0 0 80 46" fill="none" stroke="currentColor" strokeWidth="1.2">
+                {[0,1,2,3,4].map(i=><path key={i} d={`M40 40 Q${20+i*4} ${30-i*5} ${4+i*8} ${36-i*8} Q40 ${36-i*8} 40 40 Q40 ${36-i*8} ${76-i*8} ${36-i*8} Q${60-i*4} ${30-i*5} 40 40`}/>)}
+              </svg>
+              <div><strong style={{fontSize:title.length>43?'8cqi':title.length>22?'11cqi':'14cqi'}}>{title.trim()||'Your title'}</strong>
+              {subtitle.trim()&&<em>{subtitle}</em>}</div>
+              <span>{author.trim()||'✦'}</span>
+            </div>
+          </div>
+        </div>
+        <div className="bind-options" role="group" aria-label="Library cover colour">
+          {(Object.keys(bindings) as Binding[]).map(name=><button type="button" key={name} title={name} aria-label={name} disabled={opening} aria-pressed={binding===name} onClick={()=>setBinding(name)}><span style={{background:bindings[name]}}/></button>)}
+        </div>
+      </div>
+      <form onSubmit={e=>{e.preventDefault();setOpening(true)}}>
+        <h2 id="setup-heading">Create a new book</h2>
+        <label>Book title<input disabled={opening} placeholder="Enter a title" value={title} maxLength={250} onChange={e=>setTitle(e.target.value)}/></label>
+        <label>Subtitle <small>Optional</small><input disabled={opening} placeholder="Add a subtitle" value={subtitle} maxLength={250} onChange={e=>setSubtitle(e.target.value)}/></label>
+        <label>Author or pen name <small>Optional</small><input disabled={opening} placeholder="Your name" value={author} maxLength={250} onChange={e=>setAuthor(e.target.value)}/></label>
+        <button className="primary" disabled={opening} type="submit">Create book <ArrowRight size={17}/></button>
+        <button className="bind-blank" disabled={opening} type="button" onClick={()=>{setTitle('');setSubtitle('');setAuthor('');setOpening(true)}}>Start with a blank book</button>
+      </form>
+    </div>
+  </dialog>;
 }
 
 export function WorkflowHelp({ mode, close, design, write, exportBook, sample }: { mode: 'write' | 'design'; close: () => void; design: () => void; write: () => void; exportBook: () => void; sample: boolean }) {

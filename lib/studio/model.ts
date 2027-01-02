@@ -1,3 +1,4 @@
+import {scenes,type Scene,type Scope,type Frame} from './paper';
 import { validCover, type CoverSettings } from './cover';
 import { validListing, type Listing } from './listing';
 import { validComments, type BookComment } from './comments';
@@ -11,9 +12,9 @@ export interface Goals { target?: number; daily?: number; history?: Record<strin
 export interface DocumentNode { type?: string; text?: string; attrs?: Record<string, unknown>; marks?: { type: string; attrs?: Record<string, unknown> }[]; content?: DocumentNode[] }
 export interface StudioSection { id: string; kind: SectionKind; title: string; document: DocumentNode }
 export interface StudioProject {
-  schemaVersion: 2; id: string; title: string; subtitle: string; author: string; language: string;
+  binding?: import('./bindings').Binding; schemaVersion: 2; id: string; title: string; subtitle: string; author: string; language: string;
   createdAt: number; updatedAt: number; revision: number;
-  design: { theme: string; trim: TrimId; fontSize: number; lineHeight: number; recto: boolean; gutter?: number; endBlank?: boolean; tracking?: number; outside?: number; opening?: number; indent?: number; minLines?: number; hyphenate?: boolean; justify?: boolean } & DesignOverrides;
+  design: { footerText?:string; paperArt?:Scene; paperImage?:string; paperFrame?:Frame; paperScope?:Scope; paperStrength?:number; autoFormat?: boolean; theme: string; trim: TrimId; fontSize: number; lineHeight: number; recto: boolean; gutter?: number; endBlank?: boolean; tracking?: number; outside?: number; opening?: number; indent?: number; minLines?: number; hyphenate?: boolean; justify?: boolean } & DesignOverrides;
   sections: StudioSection[];
   importReport?: { filename: string; messages: string[]; sourceWords: number; importedWords: number };
   publishing?: Publishing;
@@ -29,7 +30,7 @@ export function newSection(kind: SectionKind = 'chapter', title = 'Untitled chap
 export function newProject(sample = false): StudioProject {
   const now = Date.now();
   return { schemaVersion: 2, id: crypto.randomUUID(), title: sample ? 'The Art of Paying Attention' : 'Untitled book', subtitle: sample ? 'Small discoveries in an ordinary world' : '', author: sample ? 'Alex Morgan' : '', language: 'en', createdAt: now, updatedAt: now, revision: 0,
-    design: { theme: 'literary', trim: '6x9', fontSize: 11, lineHeight: 1.5, recto: true },
+    design: { autoFormat:true, theme: 'literary', trim: '6x9', fontSize: 11, lineHeight: 1.5, recto: true },
     sections: sample ? [
       { ...newSection('frontmatter', 'Dedication'), document: textDocument('For those who still stop to look.') },
       { ...newSection('chapter', 'A quieter kind of discovery'), document: textDocument('The first thing I noticed was the light. It arrived without ceremony, falling across the kitchen table in a narrow band of gold. Outside, the city was already beginning its familiar conversation.\n\nFor years I had mistaken attention for effort. I thought that to see more, I had to search harder: another journey, another book, another carefully arranged experience. But the world was not hiding. I was simply moving too quickly.\n\nThat morning, I let the kettle finish boiling before reaching for my phone. I watched the steam rise, watched it disappear. There was nothing remarkable about this, which was precisely what made it remarkable.\n\nWe tend to remember the great departures. The ticket purchased, the door closed, the road opening ahead. Yet a life is also made of smaller arrivals: the moment a familiar room becomes visible again, or an ordinary voice becomes a person worth listening to.\n\nThis book begins with a modest invitation. Before changing your life, spend a little time noticing the one you already have.') },
@@ -104,11 +105,19 @@ export function readProject(value: unknown): StudioProject {
   const p = value as StudioProject;
   if (p.schemaVersion !== 2 || typeof p.id !== 'string' || typeof p.title !== 'string' || typeof p.author !== 'string' || typeof p.subtitle !== 'string' || !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(p.language) || !Number.isFinite(p.revision) || !Number.isFinite(p.createdAt) || !Number.isFinite(p.updatedAt) || !Array.isArray(p.sections) || p.sections.length > 1000) throw new Error('Unsupported or damaged BookSane project.');
   if (!p.design || !THEME_IDS.includes(p.design.theme) || !TRIM_IDS.includes(p.design.trim) || !(p.design.fontSize >= 8 && p.design.fontSize <= 24) || !(p.design.lineHeight >= 1.1 && p.design.lineHeight <= 2) || typeof p.design.recto !== 'boolean' || !(p.design.gutter === undefined || (p.design.gutter >= 0.5 && p.design.gutter <= 1.5)) || !(p.design.endBlank === undefined || typeof p.design.endBlank === 'boolean')) throw new Error('Invalid book design settings.');
+  if(p.design.footerText!==undefined&&(typeof p.design.footerText!=='string'||p.design.footerText.length>40))throw Error('Invalid footer.');
   for (const [key, allowed] of Object.entries(OVERRIDE_VALUES)) { const v = (p.design as unknown as Record<string, unknown>)[key]; if (v !== undefined && !allowed.includes(v as string | boolean)) throw new Error('Invalid book design settings.'); }
   for (const [key,min,max] of [['tracking',-1,5],['outside',.5,1],['opening',0,1.5],['indent',0,3],['minLines',2,5]] as const) {
     const n=p.design[key];
     if(n!==undefined&&(!Number.isFinite(n)||n<min||n>max||(key==='minLines'&&!Number.isInteger(n))))throw Error('Invalid typesetting value.');
   }
+  const {paperArt,paperImage,paperFrame,paperScope,paperStrength}=p.design;
+  if((paperArt!==undefined&&!Object.hasOwn(scenes,paperArt))||
+    (paperImage!==undefined&&(typeof paperImage!=='string'||paperImage.length>4100000||!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(paperImage)))||
+    (paperStrength!==undefined&&(!Number.isFinite(paperStrength)||paperStrength<3||paperStrength>65))||
+    (paperScope!==undefined&&!['openings','chapters','all'].includes(paperScope))||
+    (paperFrame!==undefined&&!['none','hairline','double','corners'].includes(paperFrame)))throw Error('Invalid print artwork.');
+  if(p.design.autoFormat!==undefined&&typeof p.design.autoFormat!=='boolean')throw Error('Invalid automatic formatting setting.');
   if(p.design.hyphenate!==undefined&&typeof p.design.hyphenate!=='boolean')throw Error('Invalid hyphenation.');
   if(p.design.justify!==undefined&&typeof p.design.justify!=='boolean')throw Error('Invalid alignment.');
   const supported = new Set(['doc', 'text', 'paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'listItem', 'table', 'tableRow', 'tableCell', 'tableHeader', 'hardBreak', 'horizontalRule', 'image', 'codeBlock', 'callout', 'footnote', 'verse', 'letter', 'message']);

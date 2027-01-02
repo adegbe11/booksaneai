@@ -1,3 +1,4 @@
+import {editions,engraving,openingCss,vignette} from './editions';
 // Book design system: fonts, trim sizes, themes and the CSS they produce.
 // A theme is a set of defaults; every choice can be overridden per book.
 
@@ -108,6 +109,7 @@ export const CHOICES = {
 } as const;
 
 export interface ThemeDef {
+  composition?: string;
   id: string; name: string; genre: string; description: string;
   body: FontId; heading: FontId; label: ChapterLabel; align: Align; case: HeadingCase; dropCap: DropCap; firstLine: FirstLine;
   sceneBreak: SceneBreak; ornament: Ornament; paragraph: ParagraphStyle; headingSize: number; headingStyle?: 'italic';
@@ -132,6 +134,7 @@ export const THEMES: ThemeDef[] = [
   { id: 'poetry', name: 'Poetry', genre: 'Poetry and verse', description: 'Cormorant, no indents, room to breathe.', body: 'cormorant-garamond', heading: 'cormorant-garamond', label: 'none', align: 'center', case: 'normal', dropCap: 'none', firstLine: 'none', sceneBreak: 'space', ornament: 'short-rule', paragraph: 'block', headingSize: 24, headingStyle: 'italic' },
   { id: 'academic', name: 'Academic', genre: 'Academic and reference', description: 'Source Serif throughout, numbered and plain.', body: 'source-serif-4', heading: 'source-serif-4', label: 'chapter-number', align: 'left', case: 'normal', dropCap: 'none', firstLine: 'none', sceneBreak: 'asterisks', ornament: 'none', paragraph: 'indent', headingSize: 20 },
   { id: 'childrens', name: 'Children’s', genre: 'Early readers', description: 'Big friendly Josefin headings and spaced text.', body: 'lora', heading: 'josefin-sans', label: 'number', align: 'center', case: 'normal', dropCap: 'raised', firstLine: 'none', sceneBreak: 'dots', ornament: 'none', paragraph: 'block', headingSize: 32 },
+  ...editions,
 ];
 export const THEME_IDS = THEMES.map(t => t.id);
 export function themeById(id: string): ThemeDef { return THEMES.find(t => t.id === id) || THEMES[0]; }
@@ -228,6 +231,16 @@ export function themeCss(d: ResolvedDesign, forEbook = false): string {
     flourish: forEbook ? '' : `.scene-break span{display:none}.scene-break::before{content:"";display:inline-block;width:90px;height:14px;background:${FLOURISH} center/contain no-repeat}`,
   };
   css += scene[d.sceneBreak];
+  const drawing=engraving(d.theme);
+  const frame=drawing?'':openingCss(d.theme.composition);
+  css+='.chapter .section-head h1{text-wrap:balance;overflow-wrap:anywhere;hyphens:none;line-height:1.19}';
+  if(forEbook)css+='.chapter{padding-top:1.25em}.chapter .section-head{break-after:avoid}.section-label{letter-spacing:.08em}';
+  if(frame) css += '.chapter .section-head{'+frame+'}';
+  const art=drawing||vignette(d.theme.composition);
+  if(art&&d.ornament===d.theme.ornament) {
+    const dims=drawing?'width:5.6em;height:1.68em':'width:3.3em;height:.7em';
+    css += '.chapter .section-head h1::after{content:"";display:block;'+dims+';max-width:100%;border:0;margin:.55em '+(d.align==='left'?'0':'auto')+' 0;background:'+art+' center/contain no-repeat}';
+  }
   return css;
 }
 

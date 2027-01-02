@@ -20,7 +20,7 @@ export default function Menu({ label, trigger, items, className = '', disabled }
   }, [open]);
   function toggle() {
     const r = button.current!.getBoundingClientRect();
-    const width = Math.min(300, innerWidth - 24), below = innerHeight - r.bottom - 16, up = below < 260 && r.top > below;
+    const width = Math.min(items.every(item=>!item.hint&&!item.icon)?220:300, innerWidth - 24), below = innerHeight - r.bottom - 16, up = below < 260 && r.top > below;
     setPlace({ width, left: Math.max(12, Math.min(r.left, innerWidth - width - 12)), maxHeight: Math.min(460, up ? r.top - 16 : below), ...(up ? { bottom: innerHeight - r.top + 6 } : { top: r.bottom + 6 }) });
     setOpen(!open);
   }

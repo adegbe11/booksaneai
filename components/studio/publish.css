@@ -1,0 +1,52 @@
+.publish-room{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;background:#f6f5f0;color:#16382f;overflow:auto}
+.publish-room nav{display:flex;justify-content:center;gap:clamp(4px,2vw,30px);padding:8px 0 0;background:#fffefa;border-bottom:1px solid #deded5}
+.booksane-studio .publish-room nav button{border:0;border-bottom:3px solid transparent;background:none;border-radius:0;padding:12px clamp(6px,1vw,18px);font-size:14px;color:#58635f;box-shadow:none}
+.booksane-studio .publish-room nav button[aria-current]{border-color:#155143;color:#155143;font-weight:650}
+.pub-content{overflow:auto;flex:1}
+.publish-room .store-studio{max-width:1220px;margin:auto;background:none;height:auto;align-items:start}
+.pub-sheet{max-width:760px;margin:clamp(14px,4vw,48px) auto;padding:clamp(20px,4vw,50px);background:#fffefa;border-radius:20px;box-shadow:0 6px 30px #443b2309;border:1px solid #e8e4da}
+.booksane-studio .publish-room :is(.pub-sheet,.store-main) h2{font:400 clamp(29px,3vw,42px)/1.14 Georgia;letter-spacing:-.04em;margin:0;color:#143e32}
+.publish-room :is(p,li,summary){line-height:1.55}
+.publish-room :is(.pub-sheet p,.store-card p){color:#56665f;font-size:15px;margin:12px 0}
+.pub-options,.pub-fields{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+.booksane-studio .publish-room .pub-options button,.booksane-studio .publish-room .pub-main{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 16px;background:white;color:#174e40;border:1px solid #d3ddd8;border-radius:30px;font-size:14px;text-decoration:none}
+.booksane-studio .publish-room .pub-options button[aria-pressed=true],.booksane-studio .publish-room .pub-main{background:#104b3e;color:white}
+.pub-sheet :is(li,details){padding:12px 0}
+.pub-sheet :is(a,summary){color:#135444;font-size:15px;cursor:pointer}
+.pub-sheet summary{font-weight:600}
+.pub-sheet details{margin:12px 0 20px}
+.pub-fields label{flex:1 1 190px;font-size:14px}
+.pub-fields input{display:block;width:100%;padding:12px;margin-top:8px;border-radius:10px;font-size:17px}
+.pub-money,.booksane-studio .pub-sheet .pub-row{display:flex;gap:12px;width:100%;align-items:center;background:none;border:0;border-radius:0;border-bottom:1px solid #e1e3db;padding:16px 0;color:#183d32;font-size:16px;text-align:left;justify-content:flex-start}
+.pub-money b,.pub-row small{margin-left:auto}
+.pub-money b{font:32px Georgia}
+.pub-money small{display:block;color:#54685c;margin-top:6px}
+.pub-sheet .pub-row:hover{background:#f2f5ef}
+@media(max-width:900px){.publish-room .store-studio{grid-template-columns:1fr;padding:16px}.pub-content{padding:0 6px}.pub-sheet{margin:12px 3px}}
+@media(max-width:390px){.booksane-studio.premium.premium.premium .workspace-header .workspace-modes button{font-size:12px;padding-inline:5px}}
+.booksane-studio.premium.premium.premium .publish-room .store-studio{background:transparent}
+.booksane-studio.premium.premium.premium .publish-room .store-main .ds-head h2{font:400 clamp(29px,3vw,38px)/1.14 Georgia;letter-spacing:-.04em}
+.booksane-studio .publish-room select[aria-label="Book genre"]{font-size:15px;min-height:44px;background:white;padding:8px 12px;border-radius:10px}
+.pub-sheet ol{counter-reset:guide;padding:0;margin:20px 0}
+.pub-sheet ol li{counter-increment:guide;display:flex;align-items:flex-start;gap:12px}
+.pub-sheet ol li::before{content:counter(guide);background:#e2eee8;color:#104b3e;font-weight:600;flex:none;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px}
+.pub-content{padding-bottom:50px}
+@media(max-width:600px){.pub-sheet .pub-options .pub-main{width:100%}}
+.publish-room .hub-home{max-width:950px}
+.hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
+.booksane-studio .hub-grid button{display:grid;gap:7px;justify-items:start;justify-content:stretch;white-space:normal;height:auto;min-width:0;padding:19px;border:1px solid #e3e1d7;border-radius:16px;background:white;text-align:left;color:#193e35;transition:box-shadow .2s,border-color .2s}
+.booksane-studio .hub-grid button:hover{border-color:#548b78;box-shadow:0 6px 16px #10483810}
+.hub-grid img,.publisher-heading img{object-fit:contain;border-radius:8px;flex-shrink:0}.hub-grid img{margin-bottom:8px}.publish-room .publisher-heading{display:flex;align-items:center;gap:12px}
+.hub-grid strong{font:500 21px/1.12 Georgia;letter-spacing:-.03em}
+.hub-grid small{font-size:13px;color:#51665e}
+.booksane-studio .publish-room .hub-detail>button,.booksane-studio .publish-room article p button{background:none;color:#155143;text-decoration:underline;border:0;padding:0;box-shadow:none}
+.hub-detail h2{margin-top:22px!important}
+.hub-detail .pub-options{align-items:center;gap:14px}
+.hub-list,.hub-detail [role=status]{background:#f0f3ed;border-radius:16px;padding:18px 22px}
+.hub-detail [role=status]{margin-bottom:20px}
+.hub-detail [role=alert]{color:#8e2617}
+.hub-list p:last-child{margin-bottom:0}
+@media(max-width:680px){.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.booksane-studio .hub-grid button{padding:12px}.hub-grid strong{font-size:18px}}
+@media(max-width:350px){.hub-grid{grid-template-columns:1fr}}
+.hub-detail details{border-top:1px solid #e4e6df;padding:14px 0}.hub-detail summary{cursor:pointer;color:#174e40;font-weight:500}.hub-detail .hub-list{background:none;padding:0}.hub-detail .pub-options a{font-size:15px;color:#155143;text-underline-offset:4px}.hub-detail .pub-options:has(.pub-main){margin:26px 0;gap:22px}
+.booksane-studio .publish-room .hub-detail .pub-options button:is(.pub-main,[aria-pressed=true]){background:#104c40;color:white;border-color:#104c40;transition:none}.booksane-studio .publish-room .hub-detail .pub-options button.pub-main:hover{background:#09372e}

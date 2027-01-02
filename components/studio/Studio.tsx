@@ -2,16 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Download, Eye, FileText, FolderOpen, HelpCircle, LayoutTemplate, Maximize, MoreHorizontal, Plus, ShieldCheck, Upload, X, Sparkles, Replace, Undo2, History, MessageSquareText, PenLine, Settings2, Image as ImageIcon, Store } from 'lucide-react';
+import {info as shelfInfo} from '@/lib/studio/shelf';
+import {recall,remember} from '@/lib/studio/bookmark';
 import { ManuscriptEditor } from './ManuscriptEditor';
 import Comments from './Comments';
 import Menu from './Menu';
 import { pageOfType, placePage, type PageType } from '@/lib/studio/pagetypes';
-import { documentHtml, documentText, newProject, newSection, projectWords, studioChecks, words, type StudioProject, type StudioSection } from '@/lib/studio/model';
+import {checkEbook} from '@/lib/studio/destinations';
+import { readProject, documentHtml, documentText, newProject, newSection, projectWords, studioChecks, words, type StudioProject, type StudioSection } from '@/lib/studio/model';
 import { keepStorage, listProjects, saveProject, projectSnapshots, type ProjectSnapshot } from '@/lib/studio/store';
 import { importFile, migrateRecent } from '@/lib/studio/import';
 import { STORE_NAMES, studioEpub, type EpubTarget } from '@/lib/studio/publication';
 import type { RecentBook } from '@/types';
-import { StartingChoices, BookSetup, ImportWelcome, WorkflowHelp, ContextGuide } from './FirstBook';
+import { StartingChoices, BookSetup, WorkflowHelp, ContextGuide } from './FirstBook';
 import DesignStudio from './DesignStudio';
 import Navigator, { todayKey } from './Navigator';
 import Library from './Library';
@@ -31,16 +34,38 @@ import LiveChapter from './LiveChapter';
 import './atelier.css';
 import './touch.css';
 import './calm.css';
+import './writing.css';
+import './bindery.css';
 
 function download(blob: Blob, name: string) { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); }
 function filename(project: StudioProject) { return project.title.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') || 'book'; }
+const refreshKey=(id:string)=>'booksane:pending:'+id;
+function editorAddress(book?:string,chapter?:string,step?:string){
+  const url=new URL(location.href);
+  url.searchParams.delete('design');
+  for(const [key,value] of Object.entries({book,chapter,step})){
+    if(value)url.searchParams.set(key,value);
+    else url.searchParams.delete(key);
+  }
+  if(url.href!==location.href)window.history.replaceState(null,'',url);
+}
+function clearPending(id:string){
+  try{sessionStorage.removeItem(refreshKey(id))}catch{/* Storage may be disabled. */}
+}
+
 const PANELS = { details: 'Book details', checks: 'Review your book', comments: 'Comments', history: 'Version history' };
 
 export default function Studio() {
   const [projects, setProjects] = useState<StudioProject[]>([]);
   const [project, setProject] = useState<StudioProject | null>(null);
+  useEffect(()=>{if(project)try{localStorage.setItem('bs:last',project.id)}catch{}},[project?.id]);
   const [selectedId, setSelectedId] = useState('');
   const [mode, setMode] = useState<'write' | 'design' | 'cover' | 'store'>('write');
+  useEffect(()=>{
+    if(!project)return;
+    if(selectedId)remember(project.id,{mode,section:selectedId});
+    editorAddress(project.id,selectedId,mode);
+  },[mode,selectedId,project?.id]);
   const [focus,setFocus]=useState(false);
   const [preview,setPreview]=useState(true);
   const inspector=useRef<HTMLElement>(null);
@@ -53,6 +78,7 @@ export default function Studio() {
     setPanel('details');setPreview(show);setSheet(true);setFocus(false);inspector.current?.scrollTo(0,0);
   }
   // On a phone or small tablet the page and its panels open as a sheet over the writing.
+  const [toolsVisible,toggleTools]=useState(false);
   const [narrow,setNarrow]=useState(false);
   const [sheet,setSheet]=useState(false);
   useEffect(()=>{const m=matchMedia('(max-width:900px)'),set=()=>setNarrow(m.matches);set();m.addEventListener('change',set);return()=>m.removeEventListener('change',set)},[]);
@@ -64,7 +90,6 @@ export default function Studio() {
   const [query, setQuery] = useState('');
   const [exportOpen, setExportOpen] = useState(false);
   const [setupOpen, setSetupOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [guideVisible, setGuideVisible] = useState(true);
   const [sampleActive, setSampleActive] = useState(false);
@@ -81,8 +106,15 @@ export default function Studio() {
 
   useEffect(() => {
     const protect = (event: BeforeUnloadEvent) => { if (latest.current && saveState !== 'Saved on this device') { event.preventDefault(); event.returnValue = ''; } };
+    // A confirmed reload can interrupt the debounced IndexedDB write.
+    const stash=()=>{
+      const draft=latest.current;
+      if(!draft||saveState==='Saved on this device')return;
+      try{sessionStorage.setItem(refreshKey(draft.id),JSON.stringify(draft))}catch{/* Keep the unsaved-changes warning. */}
+    };
+    window.addEventListener('pagehide',stash);
     window.addEventListener('beforeunload', protect);
-    return () => window.removeEventListener('beforeunload', protect);
+    return () => {window.removeEventListener('beforeunload',protect);window.removeEventListener('pagehide',stash)};
   }, [saveState]);
 
   useEffect(() => {
@@ -96,9 +128,28 @@ export default function Studio() {
           if (book.bookData && !all.some(p => p.id === `legacy-${book.id}`)) { const recovered = migrateRecent(book); await saveProject(recovered, true); all.push(recovered); }
         }
         if (alive) {
-          const requested = new URLSearchParams(location.search).get('design');
-          const saved = all.find(book => book.id === requested);
-          if (saved) { open(saved); const step=new URLSearchParams(location.search).get('step'); setMode(step==='cover'||step==='write'||step==='store'?step:'design'); window.history.replaceState(null, '', location.pathname); }
+          const params=new URLSearchParams(location.search);
+          const requested=params.get('book')||params.get('design');
+          if(requested){
+            let saved=all.find(book=>book.id===requested);
+            try{
+              const raw=sessionStorage.getItem(refreshKey(requested));
+              if(raw){
+                const pending=readProject(JSON.parse(raw));
+                if(pending.id===requested&&(!saved||pending.revision>saved.revision))saved=pending;
+              }
+            }catch{setNotice('Unable to restore the unsaved draft. Check your last saved version.')}
+            if(saved){
+              open(saved);
+              const chapter=params.get('chapter'),step=params.get('step');
+              if(chapter&&saved.sections.some(s=>s.id===chapter))setSelectedId(chapter);
+              if(step==='cover'||step==='design'||step==='write'||step==='store')setMode(step);
+              else if(params.has('design'))setMode('design');
+            }else{
+              setNotice('This book is not available in this browser. Open it from your library or import a backup.');
+              editorAddress();
+            }
+          }
         }
         if (alive) setProjects(all.sort((a, b) => b.updatedAt - a.updatedAt));
       } catch { if (alive) setNotice('Local storage is unavailable. Download a project backup before leaving.'); }
@@ -116,7 +167,7 @@ export default function Studio() {
         const checkpoint = Date.now() - snapshotTime.current > 30000;
         await saveProject(project, checkpoint);
         if (checkpoint) snapshotTime.current = Date.now();
-        if (latest.current?.id === project.id && latest.current.revision === project.revision) setSaveState('Saved on this device');
+        if (latest.current?.id === project.id && latest.current.revision === project.revision) { clearPending(project.id); setSaveState('Saved on this device'); }
         setProjects(prev => [project, ...prev.filter(p => p.id !== project.id)]);
       } catch (error) { setSaveState('Save failed'); setNotice(error instanceof Error ? error.message : 'Could not save. Download a project backup.'); }
     }, 500);
@@ -157,13 +208,12 @@ export default function Studio() {
     if(panel!=='details')setFocus(false);
     inspector.current?.scrollTo(0,0);
   },[panel]);
-  function open(p: StudioProject) { setFocus(false); setPreview(true); setProject(p); latest.current = p; setSampleActive(false); try { setGuideVisible((p.sections.length===1 || projectWords(p)===0) && localStorage.getItem(`booksane-guide-hidden-${p.id}`) !== 'yes'); } catch { setGuideVisible(true); } setSelectedId(p.sections.find(s => s.kind === 'chapter')?.id || p.sections[0]?.id || ''); setEditorEpoch(e => e + 1); setMode('write'); setPanel('details'); setSheet(false); snapshotTime.current = 0; }
-  async function back() { if (project) { try { await saveProject(project, true); } catch { setNotice('Saving failed. Download your project before closing.'); return; } } setProject(null); latest.current = null; }
+  function open(p: StudioProject) { setFocus(false); setPreview(true); setProject(p); latest.current = p; setSampleActive(false); try { setGuideVisible((p.sections.length===1 || projectWords(p)===0) && localStorage.getItem(`booksane-guide-hidden-${p.id}`) !== 'yes'); } catch { setGuideVisible(true); } const mark=recall(p.id); setSelectedId(p.sections.find(s=>s.id===mark.section)?.id || p.sections.find(s => s.kind === 'chapter')?.id || p.sections[0]?.id || ''); setEditorEpoch(e => e + 1); setMode(mark.mode==='cover'||mark.mode==='design'||mark.mode==='store'?mark.mode:'write'); setPanel('details'); setSheet(false); snapshotTime.current = 0; }
+  async function back() { if (project) { try { await saveProject(project, true); clearPending(project.id); setProjects(prev=>[project,...prev.filter(p=>p.id!==project.id)]); } catch { setNotice('Saving failed. Download your project before closing.'); return; } } editorAddress(); setProject(null); latest.current = null; }
   async function handleFile(file?: File) {
-    if (!file) return; setImporting(true);
+    if (!file || importing) return; setNotice(""); setImporting(true);
     try {
       const imported = await importFile(file);
-      setImportOpen(false);
       if (/.(docx|txt)$/i.test(file.name)) {
         // Clean the manuscript straight away; the author can switch any fix off in the next window.
         const { project: cleaned, report } = autofix(imported);
@@ -180,7 +230,7 @@ export default function Studio() {
   useEffect(()=>{
     if (!selectedId || newTitle.current !== selectedId) return;
     newTitle.current = '';
-    const field = document.querySelector<HTMLInputElement>('.manuscript-sheet .section-title-input');
+    const field = document.querySelector<HTMLTextAreaElement>('.manuscript-sheet .section-title-input');
     field?.focus();
     field?.select();
   },[selectedId]);
@@ -192,34 +242,36 @@ export default function Studio() {
   /** Opens one panel beside the writing. */
   function show(to: 'details' | 'checks' | 'comments' | 'history') { setMode('write'); inspect(false); if (to === 'history') void history(); else setPanel(to); }
   const visit = (id: string) => { setSelectedId(id); setMode('write'); setSheet(false); };
-  const waiting = project?.comments?.filter(c => !c.done).length || 0;
   async function history() { setPanel('history'); if (project) { try { setSnapshots(await projectSnapshots(project.id)); } catch { setNotice('Could not load version history.'); } } }
 
-  return <div className={`booksane-studio premium workspace-mode-${mode} ${focus ? 'is-focus' : ''}`}>
+  // The initial HTML cannot know which book is in IndexedDB. Never mount the
+  // library until the requested book has either opened or failed to resolve.
+  if (loading && !project) return <main aria-busy="true" aria-label="Opening BookSane" style={{minHeight:'100dvh',background:'#fffefa'}}/>;
+  return <div className={`booksane-studio premium workspace-mode-${mode} ${toolsVisible?"tools-open":""} ${focus ? 'is-focus' : ''}`}>
     <input ref={fileRef} type="file" accept=".docx,.txt,.booksane,.json" hidden onChange={e => void handleFile(e.target.files?.[0])}/>
+    {importing && <div className="studio-notice" role="status">Importing…</div>}
     {notice && <div className="studio-notice" role="alert"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice('')}><X size={16}/></button></div>}
-    {setupOpen && <BookSetup close={() => setSetupOpen(false)} create={(title, author) => { const book = newProject(); book.title = title; book.author = author; setSetupOpen(false); open(book); }}/>} 
+    {setupOpen && <BookSetup close={() => setSetupOpen(false)} create={(title, author, subtitle, binding) => { const book = newProject(); book.subtitle=subtitle; book.binding=binding; book.cover=defaultCover(binding); book.title = title; book.author = author; setSetupOpen(false); open(book); }}/>} 
     {findOpen && project && <FindReplace project={project} close={() => setFindOpen(false)} apply={(next, count) => { change(() => next); setEditorEpoch(e => e + 1); setFindOpen(false); setNotice(`Replaced ${count} ${count === 1 ? 'match' : 'matches'}.`); }}/>}
-    {boxOpen && <BoxSetDialog projects={projects} close={() => setBoxOpen(false)} create={book => { setBoxOpen(false); open(book); }}/>}
-    {importOpen && <ImportWelcome busy={importing} close={() => setImportOpen(false)} choose={() => fileRef.current?.click()} importFile={file => void handleFile(file)}/>}
+    {boxOpen && <BoxSetDialog projects={projects.filter(p=>!shelfInfo(p.id).trash)} close={() => setBoxOpen(false)} create={book => { setBoxOpen(false); open(book); }}/>}
     {!project ? <>
-      <Library drop={file=>{if(!importing)void handleFile(file)}} projects={projects} loading={loading} query={query} setQuery={setQuery} open={open} create={() => setSetupOpen(true)} importBook={() => setImportOpen(true)} sample={() => { open(newProject(true)); setGuideVisible(true); setSampleActive(true); }} boxSet={() => setBoxOpen(true)}/>
+      <Library drop={file=>{if(!importing)void handleFile(file)}} projects={projects} loading={loading} query={query} setQuery={setQuery} open={open} create={() => setSetupOpen(true)} importBook={() => {if(!importing)fileRef.current?.click()}} sample={() => { open(newProject(true)); setGuideVisible(true); setSampleActive(true); }} boxSet={() => setBoxOpen(true)}/>
     </> : <>
-      <header className="workspace-header"><button className="icon-button" aria-label="Back to library" title="Back to library" onClick={() => void back()}><ArrowLeft size={18}/></button><button className="header-book" title="Book details" onClick={() => show('details')}><strong>{project.title}</strong><span className="save-label"><span className={`status-dot ${saveState === 'Save failed' ? 'error' : ''}`}/>{saveState}</span></button><div className="workspace-modes"><button aria-current={mode === 'write' ? 'page' : undefined} className={mode === 'write' ? 'active' : ''} onClick={() => setMode('write')}><PenLine size={14}/>Write</button><button aria-current={mode === 'design' ? 'page' : undefined} className={mode === 'design' ? 'active' : ''} onClick={() => { setMode('design'); setPanel('details'); }}><LayoutTemplate size={14}/>Design</button><button aria-current={mode === 'cover' ? 'page' : undefined} className={mode === 'cover' ? 'active' : ''} onClick={() => setMode('cover')}><ImageIcon size={14}/>Cover</button><button aria-current={mode === 'store' ? 'page' : undefined} className={mode === 'store' ? 'active' : ''} onClick={() => setMode('store')}><Store size={14}/>Store</button></div><div className="header-end"><Menu label="More" className="icon-button" trigger={<MoreHorizontal size={20}/>} items={[
-          { label: 'Book details', hint: narrow ? `${project.title} · ${saveState}` : `${projectWords(project).toLocaleString()} words, title, author, goal`, icon: <Settings2 size={18}/>, run: () => show('details') },
-          { label: 'Find and replace', hint: 'In the whole book', icon: <Replace size={18}/>, run: () => setFindOpen(true) },
-          { label: 'Review your book', hint: findings.length ? `${findings.length} ${findings.length === 1 ? 'thing' : 'things'} to check` : 'Nothing to fix', icon: <ShieldCheck size={18}/>, run: () => show('checks') },
-          { label: 'Comments', hint: waiting ? `${waiting} open` : 'Notes for you or your editor', icon: <MessageSquareText size={18}/>, run: () => show('comments') },
-          { label: 'Version history', hint: 'Go back to an earlier save', icon: <History size={18}/>, run: () => show('history') },
-          ...(project.importReport ? [{ label: 'Import report', hint: 'What came in from your file', icon: <Upload size={18}/>, run: () => setReportOpen(true) }] : []),
-          { label: 'Getting started help', hint: 'The whole book in three stages', icon: <HelpCircle size={18}/>, run: () => setHelpOpen(true) },
-        ]}/><button className="primary export-trigger" aria-label="Export book" title="Export book" onClick={() => setExportOpen(true)}><Download size={15}/><span className="export-label">Export book</span></button></div></header>
-      {mode === 'store' ? <div className="workspace-body design"><StoreStudio project={project} change={change}/></div> : mode === 'cover' ? <div className="workspace-body design"><CoverStudio project={project} change={change} proof={() => setProofOpen(true)}/></div> : mode === 'design' ? <div className="workspace-body design"><DesignStudio project={project} change={change} selectedId={selectedId} select={setSelectedId}/></div> : <div className="workspace-body">
-        <Navigator project={project} selectedId={selectedId} select={setSelectedId} add={add} addPage={addPage} reorder={sections => change(p => ({ ...p, sections }))} move={move} duplicate={duplicate} remove={remove}/>
+      <header className="workspace-header"><button className="icon-button" aria-label="Back to library" title="Back to library" onClick={() => void back()}><ArrowLeft size={18}/></button><button className="header-book" title="Book details" onClick={() => show('details')}><strong>{project.title}</strong><span className="save-label"><span className={`status-dot ${saveState === 'Save failed' ? 'error' : ''}`}/>{saveState}</span></button><div className="workspace-modes"><button aria-current={mode === 'write' ? 'page' : undefined} className={mode === 'write' ? 'active' : ''} onClick={() => setMode('write')}><PenLine size={14}/>Write</button><button aria-current={mode === 'design' ? 'page' : undefined} className={mode === 'design' ? 'active' : ''} onClick={() => { setMode('design'); setPanel('details'); }}><LayoutTemplate size={14}/>Design</button><button aria-current={mode === 'cover' ? 'page' : undefined} className={mode === 'cover' ? 'active' : ''} onClick={() => setMode('cover')}><ImageIcon size={14}/>Cover</button><button aria-current={mode === 'store' ? 'page' : undefined} className={mode === 'store' ? 'active' : ''} onClick={() => setMode('store')}><Store size={14}/>Publish</button></div><div className="header-end"><Menu label="More" className="icon-button" trigger={<MoreHorizontal size={20}/>} items={[
+          { label: 'Book details', icon: <Settings2 size={18}/>, run: () => show('details') },
+          { label: 'Find and replace', icon: <Replace size={18}/>, run: () => setFindOpen(true) },
+          { label: 'Review your book', icon: <ShieldCheck size={18}/>, run: () => show('checks') },
+          { label: 'Comments', icon: <MessageSquareText size={18}/>, run: () => show('comments') },
+          { label: 'Version history', icon: <History size={18}/>, run: () => show('history') },
+          ...(project.importReport ? [{ label: 'Import report', icon: <Upload size={18}/>, run: () => setReportOpen(true) }] : []),
+          { label: 'Help', icon: <HelpCircle size={18}/>, run: () => setHelpOpen(true) },
+        ]}/><button type="button" className="quick-export" onClick={()=>setExportOpen(true)}>Export</button></div><span className="mobile-save" aria-live="polite">{saveState==="Saved on this device"?"✓ Saved":saveState}</span></header>
+      {mode === 'store' ? <div className="workspace-body design"><StoreStudio project={project} change={change} go={setMode} proof={()=>setProofOpen(true)}/></div> : mode === 'cover' ? <div className="workspace-body design"><CoverStudio project={project} change={change} proof={() => setProofOpen(true)}/></div> : mode === 'design' ? <div className="workspace-body design"><DesignStudio project={project} change={change} selectedId={selectedId} select={setSelectedId}/></div> : <div className="workspace-body">
+        <Navigator toolsVisible={toolsVisible} toggleTools={()=>toggleTools(v=>!v)} project={project} selectedId={selectedId} select={setSelectedId} add={add} addPage={addPage} reorder={sections => change(p => ({ ...p, sections }))} move={move} duplicate={duplicate} remove={remove}/>
         <main className="studio-canvas">
-          {guideVisible && !focus && <ContextGuide mode={mode} hasWords={projectWords(project) > 0} sample={sampleActive} hide={() => { setGuideVisible(false); try { localStorage.setItem(`booksane-guide-hidden-${project.id}`, 'yes'); } catch {} }} help={() => setHelpOpen(true)} next={() => { if (mode === 'write') { setMode('design'); setPanel('details'); } else setExportOpen(true); }}/>}
+          {guideVisible && !focus && sampleActive && <ContextGuide mode={mode} hasWords={projectWords(project) > 0} sample={sampleActive} hide={() => { setGuideVisible(false); try { localStorage.setItem(`booksane-guide-hidden-${project.id}`, 'yes'); } catch {} }} help={() => setHelpOpen(true)} next={() => { if (mode === 'write') { setMode('design'); setPanel('details'); } else setExportOpen(true); }}/>}
           {mode === 'write' ? selected ? <>{focus && <button className="focus-exit" onClick={() => setFocus(false)}>Exit focus</button>}
-            <ManuscriptEditor key={`${selected.id}-${editorEpoch}`} section={selected} onComment={() => show('comments')} tools={narrow ? <button type="button" aria-label="Preview page" title="Preview page" onClick={() => inspect(true)}><Eye size={18}/></button> : <button type="button" aria-label="Focus" title="Focus: only your words" onClick={() => { setSheet(false); setFocus(true); }}><Maximize size={17}/></button>} onTitle={title => change(p => ({ ...p, sections: p.sections.map(s => s.id === selected.id ? { ...s, title } : s) }))} onDocument={document => change(p => ({ ...p, sections: p.sections.map(s => s.id === selected.id ? { ...s, document } : s) }))}/>
+            <ManuscriptEditor chapterNumber={project.sections.filter(s=>s.kind==='chapter').findIndex(s=>s.id===selected.id)+1} projectId={project.id} key={`${selected.id}-${editorEpoch}`} section={selected} onComment={() => show('comments')} tools={narrow ? <button type="button" aria-label="Preview page" title="Preview page" onClick={() => inspect(true)}><Eye size={18}/></button> : <button type="button" aria-label="Focus" title="Focus: only your words" onClick={() => { setSheet(false); setFocus(true); }}><Maximize size={17}/></button>} onTitle={title => change(p => ({ ...p, sections: p.sections.map(s => s.id === selected.id ? { ...s, title } : s) }))} onDocument={document => change(p => ({ ...p, sections: p.sections.map(s => s.id === selected.id ? { ...s, document } : s) }))}/>
           </> : <div className="no-section"><FileText size={28}/><h2>Your manuscript starts here.</h2><button className="primary" onClick={() => add('chapter')}>Add a chapter</button></div> : null}
         </main>
         {(!narrow || sheet) && <aside ref={inspector} className="studio-inspector">{(narrow || panel !== 'details' || !preview) && <div className="panel-head"><h2>{panel === 'details' && preview ? 'Your page' : PANELS[panel]}</h2><button className="icon-button" aria-label="Close panel" title="Close" onClick={() => { setPanel('details'); setPreview(true); setSheet(false); }}><X size={18}/></button></div>}
@@ -247,18 +299,39 @@ function ExportDialog({ project, close, notify, proof }: { project: StudioProjec
   const [pdfxReady, setPdfxReady] = useState(false);
   // A fast click waits for this answer, so it gets the PDF file and not the browser's print window.
   const printsHere = useRef<Promise<boolean>>(Promise.resolve(true));
-  useEffect(() => { printsHere.current = fetch('/api/publish/pdf').then(r => r.json()).then(d => {setLocal(!!d.localPrint);setPdfxReady(!!d.pdfx);return !!d.localPrint}).catch(() => true); }, []);
+  useEffect(() => { printsHere.current = fetch('/api/publish/pdf',{signal:AbortSignal.timeout(20000)}).then(r => r.json()).then(d => {setLocal(!!d.localPrint);setPdfxReady(!!d.pdfx);return !!d.localPrint}).catch(() => true); }, []);
   const findings = studioChecks(project);
   async function run(kind: 'pdf' | 'pdfx' | 'epub' | 'project') {
     setBusy(kind); setResult('');
     try {
       if (kind === 'project') download(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }), `${filename(project)}.booksane`);
-      if (kind === 'epub') download(await studioEpub(project, target, await ebookCoverBase64(project)), `${filename(project)}${target === 'universal' ? '' : '-' + target}.epub`);
+      if (kind === 'epub') {
+        const file=await studioEpub(project,target,await ebookCoverBase64(project));
+        setResult('Checking your ebook…');
+        const message=await checkEbook(file);
+        download(file,filename(project)+(target==='universal'?'':'-'+target)+'.epub');
+        setResult('EPUB downloaded. '+message);
+        return;
+      }
       if(kind==='pdf'&&await printsHere.current){await (await import('@/lib/studio/print-local')).localPrint(project);setResult('Choose Save as PDF at actual size, with browser headers and footers off.');return}
       if (kind === 'pdf' || kind === 'pdfx') { const response = await fetch(kind === 'pdfx' ? '/api/publish/pdf?format=pdfx' : '/api/publish/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(project) }); if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'PDF export failed.'); } download(await response.blob(), `${filename(project)}-interior${kind === 'pdfx' ? '-pdfx1a' : ''}.pdf`); }
-      setResult(kind === 'project' ? 'Editable project downloaded. Import it to restore your book.' : kind === 'epub' ? 'EPUB downloaded. Run EPUBCheck and review it in your reader before publishing.' : kind === 'pdfx' ? 'PDF/X-1a downloaded. Run it through your printer’s preflight before ordering.' : 'PDF downloaded from the measured layout. Review the interior against your printer’s requirements.');
+      setResult(kind === 'project' ? 'Editable project downloaded. Import it to restore your book.' : kind === 'pdfx' ? 'PDF/X-1a downloaded. Run it through your printer’s preflight before ordering.' : 'PDF downloaded from the measured layout. Review the interior against your printer’s requirements.');
     } catch (error) { setResult(error instanceof Error ? error.message : 'Export failed. Your manuscript is unchanged.'); }
     finally { setBusy(''); }
   }
-  return <div className="studio-modal-backdrop"><div className="studio-modal export-modal" role="dialog" aria-modal="true" aria-label="Export book"><button className="modal-close" aria-label="Close export" onClick={close}><X size={18}/></button><Booksy pose="cheer" size={92} className="dialog-buddy"/><span className="eyebrow">EXPORT</span><h2>Export your book</h2><p>{project.title} · {projectWords(project).toLocaleString()} words</p><button className="proof-cta" onClick={async()=>{try{await saveProject({...project,cover:project.cover||defaultCover()},true);location.assign('/format?book='+encodeURIComponent(project.id))}catch{notify('Save failed. Download a backup before continuing.')}}}><Download size={18}/><span><strong>Finish & download publishing kit</strong></span><ArrowRight size={15}/></button><button className="proof-cta" onClick={proof}><ShieldCheck size={18}/><span><strong>Check print layout</strong></span><ArrowRight size={15}/></button><h3 className="formatHeading">Choose a file format</h3><div className="export-options"><button disabled={!!busy || findings.some(f => f.level === 'error')} onClick={() => void run('pdf')}><BookOpen size={24}/><strong>Print interior · PDF</strong><span>For paperbacks and hardcovers. Includes page numbers, running heads and contents.</span><small>{busy === 'pdf' ? 'Composing PDF…' : local?'Print or save as PDF':'Download PDF'}<ArrowRight size={14}/></small></button>{pdfxReady && <button disabled={!!busy || findings.some(f => f.level === 'error')} onClick={() => void run('pdfx')}><BookOpen size={24}/><strong>Print interior · PDF/X-1a</strong><span>For printers that ask for PDF/X, such as IngramSpark. Black ink text, CMYK.</span><small>{busy === 'pdfx' ? 'Converting…' : 'Download PDF/X-1a'}<ArrowRight size={14}/></small></button>}<button disabled={!!busy || findings.some(f => f.level === 'error')} onClick={() => void run('epub')}><FileText size={24}/><strong>Reading edition · EPUB</strong><span>For ebook readers. Text adapts to the screen and includes your images.</span><small>{busy === 'epub' ? 'Building EPUB…' : 'Download EPUB'}<ArrowRight size={14}/></small></button></div><label className="epub-target">Ebook store<select aria-label="Ebook store" value={target} onChange={e => setTarget(e.target.value as EpubTarget)}><option value="universal">All stores</option>{(Object.keys(STORE_NAMES) as (keyof typeof STORE_NAMES)[]).map(s => <option key={s} value={s}>{STORE_NAMES[s]}</option>)}</select></label><div className="export-review"><ShieldCheck size={20}/><div><strong>{findings.length ? `${findings.length} ${findings.length === 1 ? 'item' : 'items'} to review` : 'Content checks passed'}</strong><p>{findings.length ? findings.slice(0, 3).map(f => f.message).join(' ') : 'Your title, author, sections, and image descriptions have been checked.'}</p></div></div><p className="small-note">Check every file with your printer or store before you publish.</p><button className="backup-button" disabled={!!busy} onClick={() => void run('project')}><FolderOpen size={17}/>Download editable project <Download size={15}/></button>{result && <p className="export-result" role="status">{result}</p>}<button className="report-download" onClick={() => { download(new Blob([JSON.stringify({ project: project.title, revision: project.revision, generatedAt: new Date().toISOString(), contentFindings: findings, validation: { epubcheck: 'not run', accessibility: 'not reviewed', pdfx: 'not certified', printerApproval: 'not checked' } }, null, 2)], { type: 'application/json' }), `${filename(project)}-review.json`); notify('Export review downloaded.'); }}>Download this revision’s review record</button></div></div>;
+  return <div className="studio-modal-backdrop"><div className="studio-modal export-modal" role="dialog" aria-modal="true" aria-label="Export book"><button className="modal-close" aria-label="Close export" onClick={close}><X size={18}/></button><h2>Export book</h2><p>{project.title}</p>
+<div className="file-choices">
+<button disabled={!!busy || findings.some(f=>f.level==='error')} onClick={()=>void run('pdf')}><strong>PDF</strong><span>{busy==='pdf'?'Preparing…':local?'Print or save':'Print interior'}</span><ArrowRight size={16}/></button>
+<button disabled={!!busy || findings.some(f=>f.level==='error')} onClick={()=>void run('epub')}><strong>EPUB</strong><span>{busy==='epub'?'Preparing…':target==='universal'?'Ebook':STORE_NAMES[target]}</span><ArrowRight size={16}/></button>
+<button disabled={!!busy} onClick={()=>void run('project')}><strong>BookSane</strong><span>{busy==='project'?'Preparing…':'Editable backup'}</span><ArrowRight size={16}/></button>
+</div>
+{findings.length>0&&<div className="export-review"><ShieldCheck size={18}/><div>{findings.map((item,i)=><p key={i}>{item.message}</p>)}</div></div>}
+{result&&<p className="export-result" role="status">{result}</p>}
+<details className="file-extra"><summary>Advanced options</summary>
+<label className="epub-target">Ebook store<select aria-label="Ebook store" value={target} onChange={e => setTarget(e.target.value as EpubTarget)}><option value="universal">All stores</option>{(Object.keys(STORE_NAMES) as (keyof typeof STORE_NAMES)[]).map(s => <option key={s} value={s}>{STORE_NAMES[s]}</option>)}</select></label>
+<button onClick={proof}>Check print layout</button>
+{pdfxReady&&<button disabled={!!busy||findings.some(f=>f.level==='error')} onClick={()=>void run('pdfx')}>{busy==='pdfx'?'Converting…':'Download PDF/X-1a'}</button>}
+<button className="report-download" onClick={() => { download(new Blob([JSON.stringify({ project: project.title, revision: project.revision, generatedAt: new Date().toISOString(), contentFindings: findings, validation: { epubcheck: 'not run', accessibility: 'not reviewed', pdfx: 'not certified', printerApproval: 'not checked' } }, null, 2)], { type: 'application/json' }), `${filename(project)}-review.json`); notify('Export review downloaded.'); }}>Download review report</button>
+</details></div></div>;
 }
+
